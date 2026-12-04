@@ -774,6 +774,7 @@
     const rawTop = (el) => { let t = 0, n = el; while (n) { t += n.offsetTop; n = n.offsetParent; } return t; };
     const dateSec = document.getElementById('s-date');
     const drFill = document.getElementById('dr-fill');
+    let drScale = 10;   // круг маленький (256px) и масштабируется — мягкий край и почти ноль видеопамяти
     const drContent = document.getElementById('dr-content');
     const drDigits = Array.from(document.querySelectorAll('.dr-d'));
     const drLine = document.querySelector('.dr-line');
@@ -843,7 +844,7 @@
     /* --- липкий hero: прилипает, когда его низ доходит до низа экрана --- */
     function layout() {
       if (hero) hero.style.top = `${Math.min(0, window.innerHeight - hero.offsetHeight)}px`;
-      if (drFill) drFill.style.setProperty('--dr-d', `${Math.ceil(Math.hypot(window.innerWidth / 2, window.innerHeight * 1.12) * 2.06)}px`);
+      if (drFill) { drScale = Math.ceil(Math.hypot(window.innerWidth / 2, window.innerHeight * 1.12) * 2.06) / 256; drFill.style.setProperty('--dr-d', '256px'); }
       measure();
       dirty = true;
       kick();
@@ -980,7 +981,7 @@
         const dp = clamp(-top / Math.max(1, h - vh));
         const pre = clamp((vh - top) / vh); // круг начинает расти ещё до прилипания
         fillC = easeInOut(clamp((pre * 0.35 + dp) / 0.55));
-        put(drFill, 'transform', `translate(-50%, -50%) scale(${fillC.toFixed(4)})`);
+        put(drFill, 'transform', `translate(-50%, -50%) scale(${(fillC * drScale).toFixed(4)})`);
 
         const eDay = clamp((dp - 0.22) / 0.26);
         drDigits.forEach((d, i) => {

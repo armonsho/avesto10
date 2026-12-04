@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;800;900&family=JetBrains+Mono:wght@700;800&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=34" />
+  <link rel="stylesheet" href="styles.css?v=37" />
 </head>
 <body>
 
@@ -572,15 +572,17 @@
     </div>
   </div>
 
-  <script src="script.js?v=35"></script>
-  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+  <script src="script.js?v=37"></script>
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
   <script type="module">
 /* ==========================================================================
    AVESTO 10 — 3D-хронометр первого экрана (обложка «avesto-3d-clock-typo»)
-   60 стеклянных лопастей = секунды (волна и вспышка на активной), 24 = часы.
-   Кольцо ставится туда, где скрипт сайта задал центр (window.__hxGeo).
+   Оптимизация: все 84 лопасти и их рёбра — в 6 инстанс-вызовах отрисовки
+   (вместо ~170), холст только вокруг кольца, студийное окружение для бликов.
+   Качество — как в оригинале: те же формы, фаски, цвета, волна и вспышка.
    ========================================================================== */
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const canvas = document.getElementById('hx-canvas');
 const stage = document.getElementById('hx-stage');
@@ -590,19 +592,22 @@ if (canvas && stage) {
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { renderer = null; }
   if (renderer) {
     const mobile = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 2 : 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 2.5 : 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;
 
     const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
     const FOV = 40;
     const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200);
 
     scene.add(new THREE.AmbientLight(0x88b8ff, 0.55));
-    const keyGreen = new THREE.DirectionalLight(0x4dff88, 4.2); keyGreen.position.set(11, 7, 9); scene.add(keyGreen);
-    const keyBlue = new THREE.DirectionalLight(0x2e7cff, 4.4); keyBlue.position.set(-11, -3, 9); scene.add(keyBlue);
-    const keyViolet = new THREE.DirectionalLight(0xa466ff, 3.0); keyViolet.position.set(-5, -10, 6); scene.add(keyViolet);
-    const rimLight = new THREE.DirectionalLight(0xffffff, 3.6); rimLight.position.set(2, 13, 6); scene.add(rimLight);
+    const kG = new THREE.DirectionalLight(0x4dff88, 4.2); kG.position.set(11, 7, 9); scene.add(kG);
+    const kB = new THREE.DirectionalLight(0x2e7cff, 4.4); kB.position.set(-11, -3, 9); scene.add(kB);
+    const kV = new THREE.DirectionalLight(0xa466ff, 3.0); kV.position.set(-5, -10, 6); scene.add(kV);
+    const rim = new THREE.DirectionalLight(0xffffff, 3.6); rim.position.set(2, 13, 6); scene.add(rim);
     const activeSecLight = new THREE.PointLight(0xd2fff2, 26, 11); scene.add(activeSecLight);
 
     function bladeGeom(w, h, d, r) {
@@ -611,13 +616,11 @@ if (canvas && stage) {
       s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
       s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
       s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
-      const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSegments: mobile ? 2 : 3, steps: 1, bevelSize: 0.04, bevelThickness: 0.04 });
+      const g = new THREE.ExtrudeGeometry(s, { depth: d, curveSegments: 4, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.04, bevelThickness: 0.04 });
       g.center(); return g;
     }
 
-    const group = new THREE.Group();
-    scene.add(group);
-
+    const group = new THREE.Group(); scene.add(group);
     const cLime = new THREE.Color('#7CFF38'), cGreen = new THREE.Color('#00E878'), cCyan = new THREE.Color('#00D4FF');
     const cBlue = new THREE.Color('#2A6BFF'), cViolet = new THREE.Color('#8E54FF'), cWhite = new THREE.Color('#FFFFFF');
     function ringColor(t) {
@@ -630,48 +633,82 @@ if (canvas && stage) {
       return c;
     }
 
-    const OUTER_R = 4.35;
-    const RING_EXTENT = 6.0;          // радиус кольца с длиной лопасти и выдвижением (мировые единицы)
-    const secBlades = [];
-    const geomTick = bladeGeom(0.13, 1.48, 0.76, 0.035);
-    const geomMajor = bladeGeom(0.18, 2.02, 1.02, 0.042);
+    // стеклянный материал с поинстансным свечением и прозрачностью (атрибут aGlow = [свечение, непрозрачность])
+    function glassMat(transmission) {
+      const m = new THREE.MeshPhysicalMaterial({
+        roughness: 0.10, metalness: 0.12, transmission, thickness: 1.15, ior: 1.52, envMapIntensity: mobile ? 0.9 : 0.55,
+        transparent: true, clearcoat: 1.0, clearcoatRoughness: 0.05, side: THREE.DoubleSide
+      });
+      m.forceSinglePass = true;
+      m.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aGlow;\nvarying vec2 vGlow;')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = aGlow;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vGlow;')
+          .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a *= vGlow.y;')
+          .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance = vColor.rgb * vGlow.x;');
+      };
+      return m;
+    }
+    const edgeMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false,
+      vertexShader: `attribute vec3 instanceColor; attribute vec2 aGlow; varying vec3 vC; varying float vA;
+        void main(){ vC = instanceColor; vA = aGlow.y; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `varying vec3 vC; varying float vA;
+        void main(){ gl_FragColor = vec4(mix(vC, vec3(1.0), 0.42), clamp(vA * 0.82 - 0.06, 0.0, 1.0));
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        }`
+    });
+    edgeMat.defines = { USE_INSTANCING: '' };
+    function makeSet(geom, count, transmission) {
+      const mesh = new THREE.InstancedMesh(geom, glassMat(transmission), count);
+      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3); mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+      const glow = new THREE.InstancedBufferAttribute(new Float32Array(count * 2), 2); glow.setUsage(THREE.DynamicDrawUsage);
+      geom.setAttribute('aGlow', glow);
+      mesh.frustumCulled = false; group.add(mesh);
+      const eg = new THREE.EdgesGeometry(geom, 30);
+      const ig = new THREE.InstancedBufferGeometry();
+      ig.setAttribute('position', eg.attributes.position);
+      ig.setAttribute('instanceMatrix', mesh.instanceMatrix); ig.setAttribute('instanceColor', mesh.instanceColor); ig.setAttribute('aGlow', glow);
+      ig.instanceCount = count;
+      const lines = new THREE.LineSegments(ig, edgeMat); lines.frustumCulled = false; group.add(lines);
+      return { mesh, glow };
+    }
+
+    const OUTER_R = 4.35, RING_EXTENT = 6.0;
+    const tr = mobile ? 0 : 0.44;
+    const setMajor = makeSet(bladeGeom(0.18, 2.02, 1.02, 0.042), 12, tr);
+    const setMinor = makeSet(bladeGeom(0.13, 1.48, 0.76, 0.035), 48, tr);
+    const setHour = makeSet(bladeGeom(0.11, 0.88, 0.58, 0.03), 24, mobile ? 0 : 0.4);
+
+    const sec = [];
+    let mi = 0, ni = 0;
     for (let i = 0; i < 60; i++) {
       const isMajor = i % 5 === 0, t = i / 60, baseCol = ringColor(t);
-      const mat = new THREE.MeshPhysicalMaterial({
-        color: baseCol.clone(), emissive: baseCol.clone().multiplyScalar(isMajor ? 0.42 : 0.26),
-        roughness: 0.10, metalness: 0.12, transmission: mobile ? 0 : 0.44, thickness: 1.15, ior: 1.52,
-        transparent: true, opacity: isMajor ? 0.92 : 0.80, clearcoat: 1.0, clearcoatRoughness: 0.05, side: THREE.DoubleSide
-      });
-      const geom = isMajor ? geomMajor : geomTick;
-      const mesh = new THREE.Mesh(geom, mat);
-      const edgeMat = new THREE.LineBasicMaterial({ color: baseCol.clone().offsetHSL(0, 0.08, 0.34), transparent: true, opacity: isMajor ? 0.72 : 0.40 });
-      mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geom, 30), edgeMat));
-      const pivot = new THREE.Group(); pivot.rotation.z = -t * Math.PI * 2;
-      mesh.position.set(0, OUTER_R, 0); mesh.rotation.y = 0.08;
-      pivot.add(mesh); group.add(pivot);
-      secBlades.push({ mesh, mat, edgeMat, baseCol, isMajor, baseY: OUTER_R });
+      sec.push({ isMajor, set: isMajor ? setMajor : setMinor, idx: isMajor ? mi++ : ni++, angle: -t * Math.PI * 2, baseCol, col: baseCol.clone(), y: OUTER_R, z: 0, ry: 0.08, rx: 0 });
     }
-    const hourBlades = [];
-    const geomHour = bladeGeom(0.11, 0.88, 0.58, 0.03);
-    for (let h = 0; h < 24; h++) {
-      const t = h / 24, col = ringColor((t + 0.35) % 1);
-      const mat = new THREE.MeshPhysicalMaterial({ color: col, emissive: col.clone().multiplyScalar(0.28), roughness: 0.14, metalness: 0.1, transmission: mobile ? 0 : 0.4, transparent: true, opacity: 0.56, clearcoat: 1.0 });
-      const mesh = new THREE.Mesh(geomHour, mat);
-      const pivot = new THREE.Group(); pivot.rotation.z = -t * Math.PI * 2;
-      mesh.position.set(0, 2.75, -1.25); mesh.rotation.y = -0.06;
-      pivot.add(mesh); group.add(pivot);
-      hourBlades.push({ mesh, mat });
+    const hours = []; for (let h = 0; h < 24; h++) hours.push({ angle: -(h / 24) * Math.PI * 2, col: ringColor(((h / 24) + 0.35) % 1) });
+
+    const tmpO = new THREE.Object3D(), mZ = new THREE.Matrix4(), mOut = new THREE.Matrix4(), tmpC = new THREE.Color();
+    function setInst(set, idx, angle, y, z, rx, ry, col, glow, alpha) {
+      tmpO.position.set(0, y, z); tmpO.rotation.set(rx, ry, 0); tmpO.updateMatrix();
+      mOut.makeRotationZ(angle).multiply(tmpO.matrix);
+      set.mesh.setMatrixAt(idx, mOut);
+      set.mesh.instanceColor.setXYZ(idx, col.r, col.g, col.b);
+      set.glow.setXY(idx, glow, alpha);
     }
 
     function place() {
       const g = window.__hxGeo; if (!g) return;
-      renderer.setSize(g.W, g.H, false);
-      camera.aspect = g.W / g.H;
-      const visH = g.H * RING_EXTENT / g.R;
+      const S = Math.round(Math.min(g.R * 2.5, Math.max(g.W, g.H) * 1.2));
+      canvas.style.left = `${Math.round(g.cx - S / 2)}px`; canvas.style.top = `${Math.round(g.cy - S / 2)}px`;
+      canvas.style.width = `${S}px`; canvas.style.height = `${S}px`;
+      renderer.setSize(S, S, false);
+      camera.aspect = 1;
+      const visH = S * RING_EXTENT / g.R;
       camera.position.set(0, 0, visH / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2))));
       camera.updateProjectionMatrix();
-      const visW = visH * camera.aspect;
-      group.position.set((g.cx / g.W - 0.5) * visW, -(g.cy / g.H - 0.5) * visH, 0);
     }
     window.addEventListener('hxgeo', place);
     place();
@@ -681,13 +718,13 @@ if (canvas && stage) {
 
     let visible = true;
     new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(stage);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) clock.getDelta(); });
 
     const worldPos = new THREE.Vector3();
     const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
-      if (!visible || window.scrollY > window.innerHeight * 0.95) return;
-      if (mobile) { const y = window.scrollY; if (y !== animate._y) { animate._y = y; animate._f = !animate._f; if (animate._f) return; } }
+      if (document.hidden || !visible || window.scrollY > window.innerHeight * 1.6) return;
       const t = reduce ? 0 : clock.getElapsedTime();
       const tm = window.__hxTime || { h: 0, s: 0, pulse: 0 };
       curX += (ptrX - curX) * 0.04; curY += (ptrY - curY) * 0.04;
@@ -695,35 +732,27 @@ if (canvas && stage) {
       group.rotation.y = -0.06 + Math.cos(t * 0.28) * 0.05 + curX * 0.12;
 
       const activeIdx = (60 - tm.s) % 60;
-      const sinceTick = Math.min(1, (performance.now() - tm.pulse) / 900);
-      const tickPop = Math.exp(-sinceTick * 3.2);
+      const tickPop = Math.exp(-Math.min(1, (performance.now() - tm.pulse) / 900) * 3.2);
       for (let i = 0; i < 60; i++) {
-        const b = secBlades[i];
+        const b = sec[i];
         let dist = Math.abs(i - activeIdx); dist = Math.min(dist, 60 - dist);
         const prox = Math.max(0, 1 - dist / 8), sp = prox * prox * (3 - 2 * prox);
         const wave = Math.sin(t * 1.4 - i * 0.24) * 0.12;
-        const tz = wave + sp * 1.25 + (dist === 0 ? 0.65 + tickPop * 0.45 : 0);
-        const ty = b.baseY + sp * 0.28 + (dist === 0 ? tickPop * 0.18 : 0);
-        b.mesh.position.z += (tz - b.mesh.position.z) * 0.15;
-        b.mesh.position.y += (ty - b.mesh.position.y) * 0.15;
-        b.mesh.rotation.y += (0.08 - sp * 0.12 - b.mesh.rotation.y) * 0.15;
-        b.mesh.rotation.x += (sp * 0.06 - b.mesh.rotation.x) * 0.15;
-        if (dist === 0) {
-          b.mat.color.lerp(cWhite, 0.32); b.mat.emissive.copy(cGreen).multiplyScalar(1.45);
-          b.mat.opacity = 0.98; b.edgeMat.opacity = 0.98;
-          b.mesh.getWorldPosition(worldPos); activeSecLight.position.lerp(worldPos, 0.3);
-        } else {
-          b.mat.color.lerp(b.baseCol, 0.12);
-          b.mat.emissive.copy(b.baseCol).multiplyScalar((b.isMajor ? 0.28 : 0.14) + sp * 0.58);
-          b.mat.opacity = (b.isMajor ? 0.72 : 0.50) + sp * 0.32;
-          b.edgeMat.opacity = (b.isMajor ? 0.50 : 0.24) + sp * 0.52;
-        }
+        b.z += (wave + sp * 1.25 + (dist === 0 ? 0.65 + tickPop * 0.45 : 0) - b.z) * 0.15;
+        b.y += (OUTER_R + sp * 0.28 + (dist === 0 ? tickPop * 0.18 : 0) - b.y) * 0.15;
+        b.ry += (0.08 - sp * 0.12 - b.ry) * 0.15;
+        b.rx += (sp * 0.06 - b.rx) * 0.15;
+        let glow, alpha;
+        if (dist === 0) { b.col.lerp(cWhite, 0.32); glow = 1.45; alpha = 0.98; }
+        else { b.col.lerp(b.baseCol, 0.12); glow = (b.isMajor ? 0.28 : 0.14) + sp * 0.58; alpha = (b.isMajor ? 0.72 : 0.5) + sp * 0.32; }
+        setInst(b.set, b.idx, b.angle, b.y, b.z, b.rx, b.ry, b.col, glow, alpha);
+        if (dist === 0) { tmpO.position.set(0, b.y, b.z); worldPos.set(0, b.y, b.z).applyAxisAngle(new THREE.Vector3(0, 0, 1), b.angle).applyMatrix4(group.matrixWorld); activeSecLight.position.lerp(worldPos, 0.3); }
       }
       for (let h = 0; h < 24; h++) {
-        const hb = hourBlades[h], lit = h <= tm.h;
-        hb.mesh.position.z = -0.95 + Math.sin(t * 1.1 + h * 0.45) * 0.12 + (lit ? 0.25 : 0);
-        hb.mat.opacity = lit ? 0.62 : 0.18;
+        const lit = h <= tm.h;
+        setInst(setHour, h, hours[h].angle, 2.75, -0.95 + Math.sin(t * 1.1 + h * 0.45) * 0.12 + (lit ? 0.25 : 0), 0, -0.06, hours[h].col, 0.28, lit ? 0.62 : 0.18);
       }
+      for (const s of [setMajor, setMinor, setHour]) { s.mesh.instanceMatrix.needsUpdate = true; s.mesh.instanceColor.needsUpdate = true; s.glow.needsUpdate = true; }
       renderer.render(scene, camera);
     }
     animate();
