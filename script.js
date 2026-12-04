@@ -884,7 +884,7 @@
           put(heroBar, 'transform', `translate3d(0, ${(hp * 70).toFixed(1)}px, 0)`);
           put(heroBar, 'opacity', clamp(1 - hp * 1.7).toFixed(3));
         }
-        if (heroShade) put(heroShade, 'opacity', (hp * 0.92).toFixed(3));
+        if (heroShade) put(heroShade, 'opacity', (touch ? Math.pow(hp, 2.2) * 0.85 : hp * 0.92).toFixed(3));
         if (girih && !touch) put(girih, 'transform', `translate(-50%, -50%) rotate(${(sy * 0.08).toFixed(2)}deg) scale(${(1 + hp * 0.5).toFixed(3)})`);
       }
 
@@ -1087,7 +1087,7 @@
     function layout() {
       const W = stage.clientWidth, H = stage.clientHeight, m = isMob();
       const cx = m ? W * 0.5 : W * 0.7, cy = H * 0.5;
-      const R = m ? W * 0.47 : Math.min(H * 0.44, W * 0.27);        // внешний радиус кольца в пикселях
+      const R = m ? Math.min(W * 0.47, H * 0.47) : Math.min(H * 0.44, W * 0.27);        // внешний радиус кольца в пикселях
       daysPx = R * 0.5;
       read.style.left = `${cx}px`; read.style.top = `${cy}px`;
       read.style.fontSize = `${daysPx}px`;
@@ -1099,7 +1099,7 @@
     // «27» — того же размера, что дни в центре часов, и на одной с ними линии; «декабря» — по ширине «27»
     function fitDate() {
       if (!dEl || !mEl || !daysPx) return;
-      dEl.style.fontSize = `${daysPx * 1.02}px`;
+      dEl.style.fontSize = `${isMob() ? Math.min(daysPx * 0.95, window.innerWidth * 0.24) : daysPx * 1.02}px`;
       mEl.style.fontSize = '';
       const base = parseFloat(getComputedStyle(mEl).fontSize);
       const wd = dEl.getBoundingClientRect().width, wm = mEl.getBoundingClientRect().width;

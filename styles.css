@@ -2836,3 +2836,21 @@ body.ui-dark .rail-dot.is-active { background: var(--lime); }
 @media (max-width: 760px) { .st-staged .st-group { height: 105svh; } }
 .map-scene, .rsvp-scene { will-change: auto; transform: none; }
 .map-stage-full, .rsvp-scene__inner, #s-evening > .container { will-change: transform; transform-origin: 50% 0; }
+
+/* v16 · Телефон: часы — главный герой первого экрана, всё в один экран */
+@media (max-width: 760px) {
+  .hx { display: flex; flex-direction: column; height: 100svh; min-height: 560px; padding: 64px 0 max(22px, env(safe-area-inset-bottom)); }
+  .hx-stage { order: 1; position: relative; inset: auto; flex: 1 1 auto; height: auto; min-height: 0; margin: 0; }
+  .hx-copy { order: 2; flex: none; position: relative; padding: 0 22px; display: grid; grid-template-columns: auto 1fr; column-gap: 16px; align-items: end; }
+  .hx-ten { grid-column: 1 / -1; margin-bottom: 12px; }
+  .hx-date { grid-column: 1; }
+  .hx-meta { grid-column: 2; margin: 0 0 0.5em; font-size: 13px; line-height: 1.45; }
+}
+@media (max-width: 760px) {
+  .hero__aurora {
+    background:
+      radial-gradient(80% 38% at 50% 34%, rgba(34, 194, 110, 0.55) 0%, rgba(34, 194, 110, 0) 100%),
+      radial-gradient(90% 40% at 50% 108%, rgba(59, 227, 138, 0.55) 0%, rgba(59, 227, 138, 0) 100%),
+      linear-gradient(180deg, #040D0A 0%, #062019 22%, #0B3328 50%, #0D5A3B 78%, #12804F 100%);
+  }
+}
