@@ -894,11 +894,11 @@
         if (hxtEls) {
           const p = runH ? clamp(sy / runH) : clamp(sy / vh);
           const sm = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-          const qTop = sm(0.28, 0.62, p), qDial = sm(0.38, 0.8, p), qSt = sm(0.5, 0.98, p), qRing = sm(0.42, 1, p);
+          const qTop = sm(0.26, 0.5, p), qDial = sm(0.34, 0.66, p), qSt = sm(0.44, 0.8, p), qDate = sm(0.74, 1, p), qRing = sm(0.42, 1, p);   // дата уходит последней
           put(hxtEls.brand, 'transform', `translate3d(0, ${(-qTop * 70).toFixed(1)}px, 0)`); put(hxtEls.brand, 'opacity', (1 - qTop).toFixed(3));
-          put(hxtEls.meta, 'transform', `translate3d(${(qTop * 60).toFixed(1)}px, 0, 0)`); put(hxtEls.meta, 'opacity', (1 - qTop).toFixed(3));
-          put(hxtEls.rule, 'transform', `scaleY(${(1 - qTop).toFixed(3)})`);
-          hxtEls.date.forEach((c, i, a) => { const e = easeIn(clamp(qTop * 1.5 - i * 0.1)); put(c, 'transform', e ? `translate3d(0, ${(-e * 120).toFixed(1)}%, 0) rotate(${(e * (i % 2 ? 14 : -14)).toFixed(1)}deg)` : 'none'); put(c, 'opacity', (1 - e).toFixed(3)); });
+          put(hxtEls.meta, 'transform', `translate3d(${(qDate * 60).toFixed(1)}px, 0, 0)`); put(hxtEls.meta, 'opacity', (1 - qDate).toFixed(3));
+          put(hxtEls.rule, 'transform', `scaleY(${(1 - qDate).toFixed(3)})`);
+          hxtEls.date.forEach((c, i, a) => { const e = easeIn(clamp(qDate * 1.5 - i * 0.1)); put(c, 'transform', e ? `translate3d(0, ${(-e * 120).toFixed(1)}%, 0) rotate(${(e * (i % 2 ? 14 : -14)).toFixed(1)}deg)` : 'none'); put(c, 'opacity', (1 - e).toFixed(3)); });
           hxtEls.cells.forEach((c, i) => { const e = easeIn(clamp(qDial * 1.45 - i * 0.15)); put(c, 'transform', e ? `translate3d(0, ${(-e * 90).toFixed(1)}px, 0) scale(${(1 - e * 0.12).toFixed(3)})` : 'none'); put(c, 'opacity', (1 - e).toFixed(3)); });
           const L = hxtEls.st.length;
           hxtEls.st.forEach((c, i) => { const e = easeIn(clamp(qSt * (1 + L * 0.035) - i * 0.035)); put(c, 'transform', e ? `translate3d(0, ${(-e * 140).toFixed(1)}%, 0) rotate(${((c._r - 0.5) * e * 40).toFixed(1)}deg)` : 'none'); put(c, 'opacity', (1 - e).toFixed(3)); });
