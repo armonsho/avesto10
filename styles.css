@@ -2617,3 +2617,42 @@ body.ui-dark .corner-lang {
 @media (max-width: 920px) {
   .editorial-stats { padding: 18px; gap: 14px; }
 }
+
+/* ==========================================================================
+   v7 · ПРОИЗВОДИТЕЛЬНОСТЬ
+   без режимов наложения и фильтров на крупных слоях, статичный фон,
+   свечение цифр — отдельным градиентом, а не drop-shadow на каждом кадре
+   ========================================================================== */
+.mesh-bg, .hero__aurora, .rsvp-scene__aurora { animation: none; filter: none; }
+.hero::before, .dr__fill::after, .rsvp-scene__aurora::after { mix-blend-mode: normal; opacity: 0.5; }
+.story__glow { filter: none; }
+.sp-i, .kw-word, .st-text, .dr-d, .dr-line { will-change: auto; }
+.st-text { filter: none !important; }
+
+/* свечение «10» и «27» — статичная подложка вместо фильтра */
+.hero-ten__num, .hero-date-stage .date-day, .morph-ten-big, .dr__day { filter: none; }
+.hero-ten, .dr__day { position: relative; }
+.hero-ten::before, .dr__day::before {
+  content: '';
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 120%; height: 120%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(207, 247, 63, 0.28), rgba(207, 247, 63, 0.08) 55%, transparent 75%);
+  pointer-events: none;
+  z-index: -1;
+}
+.dr__day { isolation: isolate; }
+.hero-ten { isolation: isolate; }
+
+/* телефоны и планшеты: без размытия фона и без тяжёлых слоёв */
+.is-touch *, .is-touch *::before, .is-touch *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.is-touch .hero__girih { display: none; }
+.is-touch .hero::before, .is-touch .dr__fill::after, .is-touch .rsvp-scene__aurora::after { opacity: 0.35; }
+.is-touch .kinetic-reveal { filter: none !important; }
+.is-touch .wallet-pass__holo, .is-touch .section-chakan { display: none; }
+.is-touch .agenda-list, .is-touch .editorial-stats, .is-touch .rsvp-minimal, .is-touch .wallet-wrap, .is-touch .decline-wrap { box-shadow: none; }
+.is-touch .dr__cd > div, .is-touch .ed-stat--highlight { box-shadow: 0 0 0 1px rgba(207, 247, 63, 0.35), 0 0 18px rgba(190, 245, 60, 0.25); }

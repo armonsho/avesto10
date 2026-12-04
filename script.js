@@ -536,9 +536,16 @@
       }
       el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${coScales[i].toFixed(3)})`;
     });
-    requestAnimationFrame(animateConstellation);
+    if (coVisible) requestAnimationFrame(animateConstellation); else coRunning = false;
   }
-  if (floatCos.length) requestAnimationFrame(animateConstellation);
+  // анимация созвездия крутится только когда блок на экране
+  let coVisible = false, coRunning = false;
+  if (floatCos.length && constellation) {
+    new IntersectionObserver((es) => {
+      coVisible = es[0].isIntersecting;
+      if (coVisible && !coRunning) { coRunning = true; requestAnimationFrame(animateConstellation); }
+    }, { rootMargin: '100px' }).observe(constellation);
+  }
 
   // Scroll-triggered kinetic reveals (re-triggers smoothly when scrolling into view)
   const revealObs = new IntersectionObserver(
@@ -725,6 +732,18 @@
     const easeOut = (t) => 1 - Math.pow(1 - t, 3);
     const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     const stagger = (p, i, n, k) => clamp(p * (1 + (n - 1) * k) - i * k);
+    // на телефонах — без инерции (нативный скролл и так плавный) и без лишней графики
+    const touch = window.matchMedia('(hover: none), (pointer: coarse)').matches || window.innerWidth < 760;
+    if (touch) root.classList.add('is-touch');
+    // кэш позиций: считаем геометрию один раз, а не на каждом кадре
+    const geo = new Map();
+    const docTop = (el) => { const r = el.getBoundingClientRect(); return { t: r.top + window.scrollY, h: r.height }; };
+    function measure() {
+      geo.clear();
+      [...splitEls, ...titles.map((x) => x.el), constellation, story, dateSec, ...driftLines].forEach((el) => { if (el) geo.set(el, docTop(el)); });
+      if (hero) geo.set(hero, { t: 0, h: hero.offsetHeight });
+    }
+    const G = (el, sy) => { const g = geo.get(el) || docTop(el); return { top: g.t - sy, h: g.h }; };
 
     const hero = document.querySelector('[data-hero]');
     const heroTen = document.getElementById('hero-ten');
@@ -773,7 +792,9 @@
       splitEls.forEach(splitWords);
       titles = Array.from(document.querySelectorAll('.big-title')).map((t) => ({ el: t, words: Array.from(t.querySelectorAll('.kw-word')) }));
       mirrorGuest();
+      measure();
       dirty = true;
+      kick();
     }
 
     /* --- имя гостя дублируется в блок даты --- */
@@ -802,8 +823,13 @@
     /* --- липкий hero: прилипает, когда его низ доходит до низа экрана --- */
     function layout() {
       if (hero) hero.style.top = `${Math.min(0, window.innerHeight - hero.offsetHeight)}px`;
+      measure();
       dirty = true;
+      kick();
     }
+    let running = false;
+    function kick() { if (!running) { running = true; requestAnimationFrame(frame); } }
+    window.addEventListener('scroll', kick, { passive: true });
 
     let sy = window.scrollY;
     let lastY = -1;
@@ -812,15 +838,15 @@
     function frame() {
       const y = window.scrollY;
       const delta = y - sy;
-      sy = reduce || Math.abs(delta) < 0.4 ? y : sy + delta * 0.14;
-      const off = y - sy; // инерционный сдвиг
-      if (!dirty && Math.abs(off) < 0.01 && y === lastY) { requestAnimationFrame(frame); return; }
+      sy = reduce || touch || Math.abs(delta) < 0.4 ? y : sy + delta * 0.14;
+      const off = 0;
+      if (!dirty && y === lastY && sy === y) { running = false; return; }
       lastY = y;
       dirty = false;
 
       const vh = window.innerHeight;
       const vw = window.innerWidth;
-      if (reduce) { requestAnimationFrame(frame); return; }
+      if (reduce) { running = false; return; }
 
       /* HERO — «10» наезжает на зрителя, низ уходит, сверху опускается тень */
       if (hero && sy < hero.offsetHeight * 1.6) {
@@ -835,14 +861,13 @@
           heroBar.style.opacity = clamp(1 - hp * 1.7).toFixed(3);
         }
         if (heroShade) heroShade.style.opacity = (hp * 0.92).toFixed(3);
-        if (girih) girih.style.transform = `translate(-50%, -50%) rotate(${(sy * 0.08).toFixed(2)}deg) scale(${(1 + hp * 0.5).toFixed(3)})`;
+        if (girih && !touch) girih.style.transform = `translate(-50%, -50%) rotate(${(sy * 0.08).toFixed(2)}deg) scale(${(1 + hp * 0.5).toFixed(3)})`;
       }
 
       /* МАНИФЕСТ — слова всплывают снизу, фраза уходит вверх в размытие */
       splitEls.forEach((el) => {
-        const r = el.getBoundingClientRect();
-        const top = r.top + off;
-        const bottom = top + r.height;
+        const { top, h } = G(el, sy);
+        const bottom = top + h;
         if (bottom < -vh * 0.2 || top > vh * 1.2) return;
         const enter = easeOut(clamp((vh * 0.96 - top) / (vh * 0.55)));
         const n = el._words.length;
@@ -852,17 +877,15 @@
         });
         const ex = clamp((vh * 0.36 - bottom) / (vh * 0.36));
         el.style.opacity = (1 - ex * 0.95).toFixed(3);
-        el.style.filter = ex > 0.01 ? `blur(${(ex * 10).toFixed(1)}px)` : '';
         el.style.transform = `translate3d(0, ${(-ex * 40).toFixed(1)}px, 0)`;
       });
 
       /* Эмблема гириха в центре манифеста */
       if (story && storyEmblem) {
-        const r = story.getBoundingClientRect();
-        const top = r.top + off;
-        const sp = clamp(-top / Math.max(1, r.height - vh));
+        const { top, h } = G(story, sy);
+        const sp = clamp(-top / Math.max(1, h - vh));
         const fadeIn = clamp((vh * 0.7 - top) / (vh * 0.7));
-        const fadeOut = clamp((top + r.height) / (vh * 0.9));
+        const fadeOut = clamp((top + h) / (vh * 0.9));
         const pulse = 0.5 + 0.5 * Math.sin(sp * Math.PI * 7);
         storyEmblem.style.transform = `rotate(${(sy * 0.06).toFixed(2)}deg) scale(${(0.72 + sp * 0.55 + pulse * 0.05).toFixed(3)})`;
         storyEmblem.style.opacity = (fadeIn * fadeOut * 0.55).toFixed(3);
@@ -872,9 +895,8 @@
       /* SAVE THE DATE — круг вырастает из-под экрана, «27» поднимается */
       let fillC = 0;
       if (dateSec && drFill) {
-        const r = dateSec.getBoundingClientRect();
-        const top = r.top + off;
-        const dp = clamp(-top / Math.max(1, r.height - vh));
+        const { top, h } = G(dateSec, sy);
+        const dp = clamp(-top / Math.max(1, h - vh));
         const pre = clamp((vh - top) / vh); // круг начинает расти ещё до прилипания
         fillC = easeInOut(clamp((pre * 0.35 + dp) / 0.55));
         const R = fillC * Math.hypot(vw / 2, vh * 1.12) * 1.03;
@@ -903,16 +925,14 @@
 
       /* Тёмная тема угловых элементов над тёмными сценами */
       if (story) {
-        const sr = story.getBoundingClientRect();
-        const dark = sr.top < 60 && fillC < 0.55 && (dateSec ? dateSec.getBoundingClientRect().bottom > 60 : true);
+        const dark = true;
         document.body.classList.toggle('ui-dark', dark || true);
       }
 
       /* Заголовки секций — пословный подъём из-под маски */
       titles.forEach(({ el, words }) => {
-        const r = el.getBoundingClientRect();
-        const top = r.top + off;
-        if (top > vh * 1.2 || top + r.height < -vh * 0.2) return;
+        const { top, h } = G(el, sy);
+        if (top > vh * 1.2 || top + h < -vh * 0.2) return;
         const enter = easeOut(clamp((vh * 0.98 - top) / (vh * 0.42)));
         const n = words.length;
         words.forEach((w, i) => {
@@ -923,9 +943,8 @@
 
       /* Созвездие компаний — 3D-наклон «конвейера», выпрямляется при скролле */
       if (constellation) {
-        const r = constellation.getBoundingClientRect();
-        const top = r.top + off;
-        if (top < vh * 1.2 && top + r.height > -vh * 0.2) {
+        const { top, h } = G(constellation, sy);
+        if (top < vh * 1.2 && top + h > -vh * 0.2) {
           const e = easeOut(clamp((vh - top) / (vh * 0.85)));
           constellation.style.transform = `perspective(1100px) translate3d(0, ${((1 - e) * 90).toFixed(1)}px, 0) rotateX(${((1 - e) * 42).toFixed(2)}deg) scale(${(0.84 + e * 0.16).toFixed(4)})`;
           constellation.style.opacity = (0.15 + e * 0.85).toFixed(3);
@@ -934,8 +953,7 @@
 
       /* Финал: строки съезжаются с краёв */
       driftLines.forEach((ln) => {
-        const r = ln.getBoundingClientRect();
-        const top = r.top + off;
+        const { top } = G(ln, sy);
         if (top > vh * 1.3 || top < -vh) return;
         const e = easeOut(clamp((vh - top) / (vh * 0.8)));
         const dir = parseFloat(ln.dataset.drift || '1');
@@ -947,9 +965,10 @@
 
     window.addEventListener('resize', layout);
     window.addEventListener('load', layout);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+    setTimeout(layout, 1500);
     window.__avestoMotionRefresh = refresh;
     refresh();
     layout();
-    requestAnimationFrame(frame);
   })();
 })();
