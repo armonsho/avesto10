@@ -1057,14 +1057,17 @@
       if (wd > 0 && wm > 0) dEl.style.fontSize = `${Math.min(base * (wm / wd), window.innerHeight * 0.52)}px`;
     }
 
-    let start = null, lastDay = -1;
+    let start = null, lastDay = -1, lastS = NaN, lastM = NaN, hxVisible = true;
+    new IntersectionObserver((es) => { hxVisible = es[0].isIntersecting; }).observe(stage);
     function frame(now) {
       if (start === null) start = now;
       const l = Math.max(0, targetTs - Date.now());
       const intro = easeOut(clamp((now - start) / 2200, 0, 1));
       const spin = (1 - intro) * 30;
-      secs.update(roll(l / 1000, 0.38) + spin);       // секундная дуга поворачивается каждую секунду
-      mins.update(roll(l / 60000, 0.006) + spin * 0.5); // минутная — раз в минуту
+      if (!hxVisible) { requestAnimationFrame(frame); return; }
+      const sc = roll(l / 1000, 0.38) + spin, mc = roll(l / 60000, 0.006) + spin * 0.5;
+      if (Math.abs(sc - lastS) > 1e-4) { secs.update(sc); lastS = sc; }   // секундная дуга — каждую секунду
+      if (Math.abs(mc - lastM) > 1e-5) { mins.update(mc); lastM = mc; }   // минутная — раз в минуту
       const dd = Math.floor(l / 86400000);
       if (dd !== lastDay) { lastDay = dd; dN.textContent = pad(dd); }
       dL.textContent = `${dayWord(dd)} ${hx('hx.left')}`;
@@ -1072,7 +1075,7 @@
       requestAnimationFrame(frame);
     }
 
-    const relayout = () => { fitDate(); layout(); };
+    const relayout = () => { fitDate(); layout(); lastS = NaN; lastM = NaN; };
     window.addEventListener('resize', relayout);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
     const prevRefresh = window.__avestoMotionRefresh;
