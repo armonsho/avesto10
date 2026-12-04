@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AVESTO 10 — 27.12.2026 | Приглашение</title>
+  <meta name="description" content="Интерактивное приглашение на 10-летие ҶДММ «Авесто Гуруҳ» — 27 декабря 2026, Grand Hall, Душанбе." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css?v=21" />
+</head>
+<body>
+
+  <!-- Scroll Progress Hairline -->
+  <div class="progress-line" id="progress-line" aria-hidden="true"></div>
+
+  <!-- Tap/Click Reactive National Girih Ripple Layer -->
+  <div class="tap-ornament-layer" id="tap-ornament-layer" aria-hidden="true"></div>
+
+  <!-- Minimal Editorial Corner UI (NO landing-page navbar!) -->
+  <div class="corner-brand" aria-label="AVESTO 10">
+    <a href="#s-hero" class="corner-brand__link">
+      <svg class="corner-emblem" id="corner-emblem" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="avGrad" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#C6EE62" />
+            <stop offset="0.45" stop-color="#1C8C45" />
+            <stop offset="0.78" stop-color="#3DB45E" />
+            <stop offset="1" stop-color="#0A3A28" />
+          </linearGradient>
+        </defs>
+        <rect x="8" y="8" width="28" height="28" rx="6" fill="url(#avGrad)" />
+        <rect x="8" y="8" width="28" height="28" rx="6" transform="rotate(45 22 22)" fill="url(#avGrad)" opacity="0.88" />
+        <path d="M22 13.5L28 28.5H24.7L23.5 25.1H20.5L19.3 28.5H16L22 13.5ZM22 18L21 22.4H23L22 18Z" fill="#FFFFFF" />
+      </svg>
+      <span class="corner-brand__label">AVESTO</span>
+    </a>
+  </div>
+
+  <div class="corner-lang" role="group" aria-label="Язык">
+    <button type="button" class="lang-btn is-active" data-lang="ru">RU</button>
+    <button type="button" class="lang-btn" data-lang="tj">TJ</button>
+    <button type="button" class="lang-btn" data-lang="en">EN</button>
+  </div>
+
+  <!-- Subtle Right Chapter Rail (Desktop only) -->
+  <nav class="chapter-rail" aria-label="Сцены">
+    <a href="#s-hero" class="rail-dot is-active" data-section="s-hero" aria-label="10 лет"></a>
+    <a href="#s-date" class="rail-dot" data-section="s-date" aria-label="27 декабря"></a>
+    <a href="#s-evening" class="rail-dot" data-section="s-evening" aria-label="Вечер и программа"></a>
+    <a href="#s-map" class="rail-dot" data-section="s-map" aria-label="Вклад за 10 лет"></a>
+    <a href="#s-rsvp" class="rail-dot" data-section="s-rsvp" aria-label="Подтвердить участие"></a>
+  </nav>
+
+  <main>
+    <!-- =========================================================
+         SCENE 1 — HERO · ОГРОМНАЯ «10» + ДАТА (липкий занавес)
+         ========================================================= -->
+    <section id="s-hero" class="scene hero" data-hero>
+      <div class="hero__aurora" aria-hidden="true"></div>
+
+      <div class="hero__girih" id="hero-girih" aria-hidden="true">
+        <svg viewBox="0 0 700 700" fill="none" xmlns="http://www.w3.org/2000/svg" class="girih-outer">
+          <g stroke="url(#avGrad)" stroke-width="1.8">
+            <rect x="135" y="135" width="430" height="430" rx="44" opacity="0.52" />
+            <rect x="135" y="135" width="430" height="430" rx="44" transform="rotate(45 350 350)" opacity="0.52" />
+            <circle cx="350" cy="350" r="312" stroke-dasharray="8 14" opacity="0.48" />
+            <polygon points="350,32 398,224 574,126 476,302 668,350 476,398 574,574 398,476 350,668 302,476 126,574 224,398 32,350 224,302 126,126 302,224" opacity="0.42" />
+          </g>
+        </svg>
+        <svg viewBox="0 0 700 700" fill="none" xmlns="http://www.w3.org/2000/svg" class="girih-inner">
+          <g stroke="url(#avGrad)" stroke-width="1.6">
+            <polygon points="350,150 385,265 491,209 435,315 550,350 435,385 491,491 385,435 350,550 315,435 209,491 265,385 150,350 265,315 209,209 315,265" opacity="0.48" />
+            <circle cx="350" cy="350" r="175" stroke-dasharray="4 10" opacity="0.44" />
+            <circle cx="350" cy="350" r="95" opacity="0.34" />
+          </g>
+        </svg>
+      </div>
+
+
+      <div class="hero__shade" id="hero-shade" aria-hidden="true"></div>
+
+      <div class="hx">
+        <div class="hx-copy">
+          <div class="hx-ten"><span class="hx-ten__n">10</span><span class="hx-ten__w" data-i18n="hx.years">лет</span><span class="hx-ten__s">AVESTO GROUP · 2016–2026</span></div>
+          <h1 class="hx-date"><span class="hx-d" id="hx-d">27</span><span class="hx-m" id="hx-m" data-i18n="hx.month">декабря</span></h1>
+          <p class="hx-meta"><b>2026</b> · 18:00 · <span data-i18n="hero.placeOnly">Grand Hall, Душанбе</span></p>
+        </div>
+        <div class="hx-stage" id="hx-stage" aria-label="Обратный отсчёт до вечера">
+          <canvas class="hx-canvas" id="hx-canvas" aria-hidden="true"></canvas>
+          <div class="hx-read">
+            <div class="hx-read__days"><span class="hx-read__dn" data-hx="d">00</span><span class="hx-read__dl" data-hx="dl">дней до вечера</span></div>
+            <div class="hx-read__hms">
+              <span class="hx-cell"><b data-hx="h">00</b><small data-hx="uh">час</small></span><i>:</i>
+              <span class="hx-cell"><b data-hx="m">00</b><small data-hx="um">мин</small></span><i>:</i>
+              <span class="hx-cell hx-cell--s"><b data-hx="s">00</b><small data-hx="us">сек</small></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-legacy" hidden>
+      <div class="container hero__inner" id="hero-inner">
+        <div class="morph-stage hero-in" id="morph-stage" style="--d:0.05s" title="Нажмите, чтобы переключить">
+          <div class="morph-slide morph-slide--logo is-active">
+            <svg class="hero-logo-mark" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="12" y="12" width="40" height="40" rx="9" fill="url(#avGrad)" />
+              <rect x="12" y="12" width="40" height="40" rx="9" transform="rotate(45 32 32)" fill="url(#avGrad)" opacity="0.88" />
+              <path d="M32 19.5L41 42.5H36L34.2 37.3H29.8L28 42.5H23L32 19.5ZM32 26.2L30.5 33H33.5L32 26.2Z" fill="#FFFFFF" />
+            </svg>
+            <div class="morph-logo-words">
+              <strong>AVESTO GROUP</strong>
+              <span data-i18n="hero.holding">ҶДММ «Авесто Гуруҳ»</span>
+            </div>
+          </div>
+
+          <div class="morph-slide morph-slide--ten">
+            <span class="morph-ten-big">10</span>
+            <div class="morph-ten-words">
+              <strong data-i18n="hero.yearsWord">ЛЕТ СОЗИДАНИЯ</strong>
+              <span>2016 — 2026</span>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="hero-ten" id="hero-ten">
+          <div class="hero-ten__num" aria-label="10">
+            <span class="ht-mask"><span class="ht-d" style="--d:0.18s">1</span></span><span class="ht-mask"><span class="ht-d" style="--d:0.3s">0</span></span>
+          </div>
+          <div class="hero-ten__side">
+            <div class="hero__watermark" aria-hidden="true">
+              <div class="wm-phrase is-active"><span class="wm-word">ЛЕТ</span></div>
+              <div class="wm-phrase"><span class="wm-word">СОЛ</span></div>
+              <div class="wm-phrase"><span class="wm-word">YEARS</span></div>
+            </div>
+            <span class="hero-ten__years hero-in" style="--d:0.62s">2016 — 2026</span>
+          </div>
+        </div>
+
+        <div class="hero-bar" id="hero-bar">
+          <div class="hero-date-stage hero-in" id="monumental-ten" style="--d:0.5s">
+            <span class="date-day">27</span>
+            <div class="date-right">
+              <h1 class="date-month" data-i18n="hero.monthYear">ДЕКАБРЯ 2026</h1>
+              <p class="date-meta">
+                <span>18:00</span> <i>·</i> <span data-i18n="hero.placeOnly">Grand Hall, Душанбе</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="hero-bar__mid hero-in" style="--d:0.6s">
+            <p class="hero__subline">
+              <span data-i18n="hero.for">Персональное приглашение для</span> <strong id="hero-guest-name">Почётного гостя</strong>
+            </p>
+            <div class="hero__countdown-line">
+              <span class="hero__cd" id="hero-cd">00д : 00ч : 00м</span>
+            </div>
+          </div>
+
+          <div class="hero__cta hero-in" style="--d:0.7s">
+            <a href="#s-map" class="cta-pill cta-pill--primary" data-i18n="hero.btn1">Смотреть наш вклад ↓</a>
+            <a href="#s-rsvp" class="cta-pill cta-pill--ghost" data-i18n="hero.btn2">Получить билет</a>
+          </div>
+        </div>
+      </div>
+
+      </div>
+      <div class="hero__peak" aria-hidden="true"><svg viewBox="0 0 520 150" preserveAspectRatio="none"><path d="M260 0 C 266 70, 300 118, 520 150 L 0 150 C 220 118, 254 70, 260 0 Z" fill="currentColor"/></svg></div>
+      <div class="scroll-cue hero-in" style="--d:1s" aria-hidden="true"><span></span></div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 1B — МАНИФЕСТ: большие строки всплывают при скролле
+         ========================================================= -->
+    <section id="s-story" class="scene story" aria-label="10 лет AVESTO GROUP">
+      <div class="story__pin" aria-hidden="true">
+        <div class="story__glow" id="story-glow"></div>
+        <svg class="story__emblem" id="story-emblem" viewBox="0 0 700 700" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="url(#avGrad)" stroke-width="3">
+            <rect x="185" y="185" width="330" height="330" rx="40" />
+            <rect x="185" y="185" width="330" height="330" rx="40" transform="rotate(45 350 350)" />
+            <polygon points="350,150 385,265 491,209 435,315 550,350 435,385 491,491 385,435 350,550 315,435 209,491 265,385 150,350 265,315 209,209 315,265" opacity="0.7" />
+            <circle cx="350" cy="350" r="290" stroke-dasharray="6 14" opacity="0.5" />
+          </g>
+          <circle cx="350" cy="350" r="58" fill="url(#avGrad)" />
+        </svg>
+      </div>
+
+      <div class="story__groups">
+        <div class="st-group"><p class="st-text" data-split data-i18n="st.1"><em>10</em> лет<br />созидания</p></div>
+        <div class="st-group"><p class="st-text" data-split data-i18n="st.2"><em>22</em> компании.<br /><em>4</em> региона.<br />Одна страна.</p></div>
+        <div class="st-group"><p class="st-text" data-split data-i18n="st.3">Заводы, дороги<br />и города</p></div>
+        <div class="st-group"><p class="st-text" data-split data-i18n="st.4">И один вечер,<br />чтобы сказать<br /><em>спасибо</em></p></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 1C — SAVE THE DATE: круговое раскрытие + гигантская 27
+         ========================================================= -->
+    <section id="s-date" class="scene date-reveal" aria-label="27 декабря 2026">
+      <div class="dr__pin">
+        <div class="dr__fill" id="dr-fill" aria-hidden="true"></div>
+        <div class="dr__content" id="dr-content">
+          <span class="dr__kicker" data-i18n="dr.kicker">Сохраните дату</span>
+          <div class="dr__day" aria-label="27"><span class="dr-mask"><span class="dr-d">2</span></span><span class="dr-mask"><span class="dr-d">7</span></span></div>
+          <div class="dr__month"><span class="dr-mask"><span class="dr-line" data-i18n="hero.monthYear">ДЕКАБРЯ 2026</span></span></div>
+          <p class="dr__meta"><span>18:00</span> <i>·</i> <span data-i18n="hero.placeOnly">Grand Hall, Душанбе</span></p>
+          <div class="dr__cd" id="dr-cd">
+            <div><strong data-cd="d">00</strong><small data-i18n="cd.d">дней</small></div>
+            <div><strong data-cd="h">00</strong><small data-i18n="cd.h">часов</small></div>
+            <div><strong data-cd="m">00</strong><small data-i18n="cd.m">минут</small></div>
+            <div><strong data-cd="s">00</strong><small data-i18n="cd.s">секунд</small></div>
+          </div>
+          <p class="dr__guest"><span data-i18n="hero.for">Персональное приглашение для</span> <strong class="js-guest">Почётного гостя</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 2 — EDITORIAL BIG-TYPE INVITATION, SEAT & AGENDA
+         (Zero Boxes — Pure Dynamic Typography & Motion)
+         ========================================================= -->
+    <section id="s-evening" class="scene evening-scene">
+      <!-- Visible Animated Tajik Chakan Sun-Rosette Backdrop -->
+      <svg class="section-chakan" viewBox="0 0 360 360" fill="none" aria-hidden="true">
+        <g stroke="url(#avGrad)" stroke-width="1.5" opacity="0.36">
+          <rect x="75" y="75" width="210" height="210" rx="26" />
+          <rect x="75" y="75" width="210" height="210" rx="26" transform="rotate(45 180 180)" />
+          <polygon points="180,24 206,118 290,70 242,154 336,180 242,206 290,290 206,242 180,336 154,242 70,290 118,206 24,180 118,154 70,70 154,118" />
+          <circle cx="180" cy="180" r="158" stroke-dasharray="5 9" />
+        </g>
+      </svg>
+      <div class="container">
+        <div class="big-intro kinetic-reveal">
+          <span class="kicker" data-i18n="ev.kicker">02 · Торжественный вечер</span>
+          <h2 class="big-title" data-i18n="ev.title">27 ДЕКАБРЯ<br />GRAND HALL</h2>
+          <p class="big-editorial-quote" id="ev-letter" data-i18n="ev.quote">
+            Есть события, которые становятся частью истории. И есть люди, благодаря которым эта история продолжается. Будем рады разделить 10-летие AVESTO GROUP вместе с вами!
+          </p>
+        </div>
+
+        <!-- Monumental Editorial Details Strip (No Borders, No Cards) -->
+        <div class="editorial-stats kinetic-reveal">
+          <div class="ed-stat">
+            <span class="ed-stat__lbl" data-i18n="ev.lblTime">Сбор гостей</span>
+            <strong class="ed-stat__val">18:00</strong>
+          </div>
+          <div class="ed-stat">
+            <span class="ed-stat__lbl" data-i18n="ev.lblDress">Дресс-код</span>
+            <strong class="ed-stat__val">Black Tie</strong>
+          </div>
+          <div class="ed-stat ed-stat--highlight">
+            <span class="ed-stat__lbl" data-i18n="ev.lblTable">Ваш стол</span>
+            <strong class="ed-stat__val" id="seat-table-val">№ 04</strong>
+          </div>
+          <div class="ed-stat ed-stat--highlight">
+            <span class="ed-stat__lbl" data-i18n="ev.lblSeat">Место</span>
+            <strong class="ed-stat__val" id="seat-num-val">№ 07</strong>
+          </div>
+        </div>
+
+        <div class="evening-actions kinetic-reveal">
+          <button type="button" id="open-seating-btn" class="cta-pill cta-pill--dark" data-i18n="ev.btnMap">Схема зала Grand Hall</button>
+          <button type="button" id="download-ics-btn" class="cta-pill cta-pill--soft" data-i18n="ev.btnCal">+ Добавить в календарь</button>
+        </div>
+
+        <!-- Stagger-Animated Minimalist Program List -->
+        <div class="agenda-list">
+          <div class="ag-row kinetic-reveal" style="--stagger:0.04s">
+            <span class="ag-row__time">18:00</span>
+            <strong class="ag-row__title">Welcome Reception</strong>
+            <span class="ag-row__desc" data-i18n="ag.1">Встреча гостей, приветственные напитки и фотозона</span>
+          </div>
+          <div class="ag-row kinetic-reveal" style="--stagger:0.1s">
+            <span class="ag-row__time">18:30</span>
+            <strong class="ag-row__title">Official Opening</strong>
+            <span class="ag-row__desc" data-i18n="ag.2">Торжественное открытие юбилейного вечера</span>
+          </div>
+          <div class="ag-row kinetic-reveal" style="--stagger:0.16s">
+            <span class="ag-row__time">18:45</span>
+            <strong class="ag-row__title">10 Years of AVESTO</strong>
+            <span class="ag-row__desc" data-i18n="ag.3">История компании, достижения и поздравления</span>
+          </div>
+          <div class="ag-row kinetic-reveal" style="--stagger:0.22s">
+            <span class="ag-row__time">19:15</span>
+            <strong class="ag-row__title">Celebration Dinner</strong>
+            <span class="ag-row__desc" data-i18n="ag.4">Праздничный ужин и тёплое общение</span>
+          </div>
+          <div class="ag-row kinetic-reveal" style="--stagger:0.28s">
+            <span class="ag-row__time">20:00</span>
+            <strong class="ag-row__title">Entertainment Program</strong>
+            <span class="ag-row__desc" data-i18n="ag.5">Живая музыка и мастера искусств Таджикистана</span>
+          </div>
+          <div class="ag-row kinetic-reveal" style="--stagger:0.34s">
+            <span class="ag-row__time">21:00</span>
+            <strong class="ag-row__title">The Celebration Continues</strong>
+            <span class="ag-row__desc" data-i18n="ag.6">Музыка, общение и памятные фотографии</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Animated Tajik National Chakan & Girih Ribbon Divider -->
+    <div class="national-ribbon" aria-hidden="true">
+      <div class="national-ribbon__track">
+        <span>❖</span><span>✦</span><span>◈</span><span>❖</span><span>✦</span><span>◈</span>
+        <span>❖</span><span>✦</span><span>◈</span><span>❖</span><span>✦</span><span>◈</span>
+        <span>❖</span><span>✦</span><span>◈</span><span>❖</span><span>✦</span><span>◈</span>
+        <span>❖</span><span>✦</span><span>◈</span><span>❖</span><span>✦</span><span>◈</span>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         SCENE 3 — HUGE FREE-FLOATING REAL VECTOR MAP OF TAJIKISTAN
+         (Hover/Tap Floating Popover — Zero Clutter!)
+         ========================================================= -->
+    <section id="s-map" class="scene map-scene">
+      <div class="container">
+        <div class="big-intro big-intro--center kinetic-reveal">
+          <span class="kicker" data-i18n="map.kicker">01 · Вклад за 10 лет</span>
+          <h2 class="big-title" data-i18n="map.title">ОТ СОГДА ДО ПАМИРА</h2>
+          <p class="big-sub" data-i18n="map.sub">Наведите на любой район на карте или выберите регион ниже.</p>
+        </div>
+
+        <!-- Minimal Region Selector Rectangles Only -->
+        <div class="region-chips kinetic-reveal" role="tablist" aria-label="Регионы Таджикистана">
+          <button type="button" class="reg-rect" data-region="sughd" data-i18n="reg.sughd">Согд</button>
+          <button type="button" class="reg-rect" data-region="dushanbe" data-i18n="reg.dushanbe">Душанбе и РРП</button>
+          <button type="button" class="reg-rect" data-region="khatlon" data-i18n="reg.khatlon">Хатлон</button>
+          <button type="button" class="reg-rect" data-region="gbao" data-i18n="reg.gbao">ГБАО / Памир</button>
+        </div>
+
+        <!-- HUGE Full-Width Real Vector Map of Tajikistan -->
+        <div class="map-stage-full kinetic-reveal" id="map-canvas">
+          <svg viewBox="70 15 900 650" fill="none" xmlns="http://www.w3.org/2000/svg" class="tj-real-svg" id="tj-real-svg" role="img" aria-label="Реальная карта Таджикистана по регионам">
+            <defs>
+              <linearGradient id="regBase" x1="80" y1="30" x2="940" y2="640" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#DCEAC3" />
+                <stop offset="0.55" stop-color="#D0E4B6" />
+                <stop offset="1" stop-color="#E6EECB" />
+              </linearGradient>
+              <linearGradient id="regActive" x1="0" y1="0" x2="1" y2="1">
+                <stop stop-color="#0F6B37" />
+                <stop offset="0.55" stop-color="#1C8C45" />
+                <stop offset="1" stop-color="#8CCF4A" />
+              </linearGradient>
+              <linearGradient id="arcGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop stop-color="#1C8C45" />
+                <stop offset="0.6" stop-color="#3DB45E" />
+                <stop offset="1" stop-color="#0A3A28" />
+              </linearGradient>
+              <filter id="mapLift" x="-12%" y="-12%" width="124%" height="124%">
+                <feDropShadow dx="0" dy="20" stdDeviation="22" flood-color="#0D7A47" flood-opacity="0.16" />
+              </filter>
+            </defs>
+
+            <g filter="url(#mapLift)">
+              <!-- REGION 1: SUGHD -->
+              <path class="tj-region" data-region="sughd" style="--stagger:0.06s"
+                d="M435,27 L441,28 L451,46 L461,52 L460,64 L473,76 L452,89 L439,106 L427,110 L422,118 L433,128 L449,131 L448,148 L455,154 L461,157 L495,148 L494,155 L486,157 L478,151 L473,161 L460,167 L460,182 L452,184 L449,170 L436,170 L424,161 L410,160 L397,148 L379,148 L360,157 L356,164 L333,161 L330,190 L319,175 L312,176 L313,190 L302,198 L302,206 L303,215 L312,224 L313,247 L317,252 L320,246 L324,252 L336,252 L339,243 L353,240 L364,243 L367,251 L373,251 L377,243 L386,251 L401,241 L409,247 L413,243 L414,250 L420,252 L426,243 L441,244 L448,237 L455,240 L451,242 L453,247 L447,249 L450,251 L440,255 L439,261 L434,261 L436,264 L353,281 L344,289 L343,296 L330,289 L297,298 L290,295 L280,314 L265,319 L254,315 L229,319 L214,315 L214,327 L199,333 L186,334 L170,319 L133,323 L127,302 L88,288 L93,280 L107,279 L104,241 L120,240 L132,232 L137,235 L143,231 L154,240 L166,240 L176,246 L224,248 L225,239 L234,233 L231,219 L238,214 L236,204 L245,205 L250,200 L252,207 L257,199 L256,188 L259,200 L270,193 L272,188 L263,174 L272,174 L273,167 L280,163 L276,154 L258,156 L234,167 L229,162 L225,164 L226,158 L247,152 L253,157 L263,154 L263,150 L282,148 L310,153 L309,139 L316,127 L310,125 L304,97 L316,92 L315,69 L320,65 L332,67 L349,89 L361,89 L368,76 L396,71 L404,60 L419,59 L425,54 L431,48 L434,28 Z" />
+
+              <!-- REGION 2: RRP & DUSHANBE -->
+              <path class="tj-region" data-region="dushanbe" style="--stagger:0.15s"
+                d="M554,238 L561,242 L559,260 L585,260 L588,268 L579,275 L586,286 L602,285 L614,274 L620,287 L627,289 L627,303 L598,338 L603,357 L597,366 L577,370 L570,380 L549,383 L539,398 L517,398 L507,379 L487,379 L482,352 L440,363 L436,375 L425,385 L421,379 L396,379 L370,353 L363,359 L349,389 L336,402 L332,400 L316,420 L312,418 L314,410 L303,408 L295,414 L284,403 L257,405 L245,419 L220,417 L212,452 L216,468 L198,478 L196,469 L207,459 L211,447 L209,432 L199,430 L200,422 L188,419 L182,409 L173,410 L176,393 L172,388 L172,366 L179,362 L175,351 L185,349 L187,336 L216,331 L216,319 L279,320 L290,299 L297,303 L301,298 L330,292 L343,302 L347,290 L361,283 L364,286 L365,282 L428,267 L438,269 L457,246 L464,247 L472,256 L472,269 L489,270 L491,264 L506,268 L511,252 L531,252 L536,244 L553,239 Z" />
+
+              <!-- REGION 4: KHATLON -->
+              <path class="tj-region" data-region="khatlon" style="--stagger:0.24s"
+                d="M371,357 L396,383 L423,386 L415,404 L419,430 L410,456 L413,473 L404,487 L417,495 L419,516 L409,521 L408,532 L384,530 L375,520 L370,526 L335,524 L315,547 L318,573 L325,576 L305,594 L292,588 L277,565 L268,560 L257,563 L253,570 L242,567 L233,580 L214,584 L207,594 L198,592 L192,598 L192,606 L175,610 L170,618 L156,610 L151,597 L141,597 L140,588 L150,565 L146,539 L173,498 L177,483 L184,479 L206,481 L220,470 L216,445 L222,422 L251,422 L260,408 L280,406 L287,408 L292,418 L306,411 L310,413 L307,420 L317,422 L331,412 L333,404 L340,405 L349,396 L371,358 Z" />
+
+              <!-- REGION 3: GBAO / PAMIR -->
+              <path class="tj-region" data-region="gbao" style="--stagger:0.33s"
+                d="M778,259 L789,260 L789,265 L776,271 L783,276 L780,286 L793,294 L801,309 L802,322 L813,322 L817,330 L803,332 L799,339 L800,349 L807,357 L801,361 L810,371 L811,382 L825,392 L839,393 L844,391 L846,380 L853,378 L896,405 L908,406 L904,416 L913,423 L912,437 L925,441 L925,459 L934,467 L934,480 L943,497 L942,503 L934,508 L938,532 L952,542 L955,539 L959,547 L955,564 L944,562 L935,573 L920,552 L899,556 L889,549 L881,553 L876,547 L870,552 L860,550 L855,561 L840,563 L835,568 L823,567 L816,577 L809,578 L798,571 L797,575 L792,573 L795,567 L811,562 L809,545 L794,547 L768,541 L762,546 L763,542 L758,541 L749,551 L738,551 L732,563 L721,564 L711,575 L697,579 L683,607 L645,612 L624,627 L619,626 L616,634 L592,653 L573,654 L561,636 L549,603 L559,546 L555,532 L568,481 L562,473 L541,481 L532,476 L532,463 L542,454 L541,428 L524,419 L525,415 L515,405 L505,405 L499,396 L493,406 L488,400 L480,404 L473,401 L462,416 L455,417 L441,450 L426,462 L423,460 L415,475 L412,459 L422,429 L419,401 L439,377 L441,366 L479,355 L484,383 L502,381 L513,401 L538,401 L550,388 L572,384 L582,371 L595,371 L605,362 L603,337 L614,319 L629,310 L630,289 L636,303 L647,280 L663,277 L665,271 L674,276 L683,269 L695,277 L703,277 L702,273 L705,277 L732,272 L747,275 L761,269 L765,261 L777,260 Z" />
+            </g>
+
+            <!-- Animated Energy Arcs -->
+            <g class="map-arcs" stroke="url(#arcGrad)" stroke-width="3" stroke-linecap="round" fill="none">
+              <path class="map-arc" d="M268,364 Q300,240 364,132" />
+              <path class="map-arc" d="M268,364 Q282,440 286,496" />
+              <path class="map-arc" d="M268,364 Q490,340 704,458" />
+            </g>
+
+            <!-- Glowing Beacons -->
+            <g class="tj-pin" data-region="sughd" transform="translate(364, 132)">
+              <circle class="pin-wave" r="26" />
+              <circle class="pin-dot" r="9" />
+            </g>
+            <g class="tj-pin" data-region="dushanbe" transform="translate(268, 364)">
+              <circle class="pin-wave" r="30" />
+              <circle class="pin-dot" r="11" />
+            </g>
+            <g class="tj-pin" data-region="khatlon" transform="translate(286, 496)">
+              <circle class="pin-wave" r="26" />
+              <circle class="pin-dot" r="9" />
+            </g>
+            <g class="tj-pin" data-region="gbao" transform="translate(704, 458)">
+              <circle class="pin-wave" r="26" />
+              <circle class="pin-dot" r="9" />
+            </g>
+          </svg>
+
+          <!-- Floating Hover/Tap Popover Card (Appears ONLY on Hover/Tap of a region!) -->
+          <div class="map-popover" id="map-popover" aria-live="polite">
+            <span class="map-popover__eyebrow" id="rs-eyebrow"></span>
+            <h3 class="map-popover__title" id="rs-title"></h3>
+            <div class="map-popover__list" id="rs-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expanded Organic Floating Constellation of 22 Avesto Companies & Partners -->
+      <div class="company-constellation" id="company-constellation" aria-label="Компании и партнёры AVESTO GROUP">
+        <span class="float-co float-co--accent" data-fx="0.62" data-fy="0.78" data-phase="0.0" style="--x:4%; --y:8%; --size:1.15;">AKIA AVESTO</span>
+        <span class="float-co" data-fx="0.52" data-fy="0.72" data-phase="0.7" style="--x:22%; --y:6%; --size:1.22;">ARTEL AVESTO</span>
+        <span class="float-co float-co--violet" data-fx="0.68" data-fy="0.54" data-phase="1.4" style="--x:44%; --y:10%; --size:1.2;">МАРМАРИ</span>
+        <span class="float-co float-co--accent" data-fx="0.48" data-fy="0.82" data-phase="2.1" style="--x:62%; --y:7%; --size:1.18;">SIYOMA</span>
+        <span class="float-co" data-fx="0.58" data-fy="0.64" data-phase="2.8" style="--x:78%; --y:11%; --size:0.96;">AVESTO EXPORT</span>
+
+        <span class="float-co" data-fx="0.55" data-fy="0.76" data-phase="3.4" style="--x:8%; --y:30%; --size:1.06;">CITY CARD</span>
+        <span class="float-co float-co--accent" data-fx="0.64" data-fy="0.58" data-phase="4.0" style="--x:26%; --y:28%; --size:1.12;">АДРАСМАНСКИЙ ГОК</span>
+        <span class="float-co float-co--violet" data-fx="0.50" data-fy="0.68" data-phase="4.6" style="--x:54%; --y:30%; --size:1.08;">COMPOSITE T.A.</span>
+        <span class="float-co" data-fx="0.66" data-fy="0.52" data-phase="5.2" style="--x:75%; --y:29%; --size:1.0;">СУГД ЛОГИСТИКА</span>
+
+        <span class="float-co float-co--violet" data-fx="0.46" data-fy="0.74" data-phase="0.4" style="--x:3%; --y:52%; --size:1.02;">NETS</span>
+        <span class="float-co" data-fx="0.60" data-fy="0.62" data-phase="1.1" style="--x:15%; --y:50%; --size:1.04;">CITY LINE</span>
+        <span class="float-co float-co--accent" data-fx="0.54" data-fy="0.70" data-phase="1.8" style="--x:32%; --y:52%; --size:1.02;">CITY PARKING</span>
+        <span class="float-co" data-fx="0.63" data-fy="0.59" data-phase="2.5" style="--x:50%; --y:50%; --size:0.94;">ХОДЖА ЧИЛДИЁР</span>
+        <span class="float-co float-co--violet" data-fx="0.49" data-fy="0.80" data-phase="3.2" style="--x:70%; --y:52%; --size:1.0;">NERU</span>
+        <span class="float-co float-co--accent" data-fx="0.57" data-fy="0.66" data-phase="3.9" style="--x:81%; --y:49%; --size:0.92;">SMART ENERGY</span>
+
+        <span class="float-co" data-fx="0.51" data-fy="0.75" data-phase="4.5" style="--x:6%; --y:74%; --size:0.94;">SUPERLIT BORU</span>
+        <span class="float-co float-co--accent" data-fx="0.65" data-fy="0.56" data-phase="5.1" style="--x:24%; --y:76%; --size:0.98;">AZKOMPOZIT</span>
+        <span class="float-co float-co--violet" data-fx="0.47" data-fy="0.71" data-phase="5.8" style="--x:42%; --y:73%; --size:0.96;">РУДАКИ ХАБ</span>
+        <span class="float-co" data-fx="0.59" data-fy="0.63" data-phase="0.9" style="--x:58%; --y:75%; --size:0.95;">АВЕСТО АГРО</span>
+        <span class="float-co float-co--accent" data-fx="0.53" data-fy="0.79" data-phase="1.6" style="--x:75%; --y:74%; --size:0.92;">DUSHANBE TRANSIT</span>
+
+        <span class="float-co float-co--violet" data-fx="0.61" data-fy="0.57" data-phase="2.3" style="--x:18%; --y:90%; --size:0.9;">АВЕСТО МЕТАЛЛ</span>
+        <span class="float-co" data-fx="0.56" data-fy="0.69" data-phase="3.7" style="--x:52%; --y:90%; --size:0.9;">АВЕСТО СЕРВИС</span>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCENE 4 — FULL-BLEED IRIDESCENT RSVP & 3D HOLOGRAPHIC PASS
+         ========================================================= -->
+    <section id="s-rsvp" class="scene rsvp-scene">
+      <div class="rsvp-scene__aurora" aria-hidden="true"></div>
+
+      <div class="container container--narrow rsvp-scene__inner">
+        <div class="kinetic-reveal">
+          <span class="kicker kicker--white">03 · RSVP</span>
+          <h2 class="big-title big-title--white" data-i18n="rsvp.title">ВЫ С НАМИ?</h2>
+          <p class="rsvp-lead" data-i18n="rsvp.sub">Подтвердите участие и сразу получите цифровой VIP-пропуск.</p>
+        </div>
+
+        <form id="rsvp-form" class="rsvp-minimal kinetic-reveal" novalidate>
+          <div class="rsvp-inputs">
+            <input type="text" id="f-name" required placeholder="Имя и фамилия *" aria-label="Имя и фамилия" />
+            <input type="text" id="f-company" placeholder="Компания / Должность" aria-label="Компания" />
+          </div>
+
+          <div class="rsvp-pills" data-radio="attendance">
+            <button type="button" class="r-pill is-selected" data-val="yes" data-i18n="f.yes">Да, с радостью приду</button>
+            <button type="button" class="r-pill" data-val="no" data-i18n="f.no">К сожалению, не смогу</button>
+          </div>
+
+          <div class="rsvp-pills rsvp-pills--sm" id="diet-group" data-radio="diet">
+            <button type="button" class="r-pill is-selected" data-val="halal" data-i18n="f.halal">Меню: Халяль</button>
+            <button type="button" class="r-pill" data-val="veg" data-i18n="f.veg">Меню: Вегетарианское</button>
+          </div>
+
+          <p class="form-error" id="form-error" hidden></p>
+
+          <button type="submit" class="cta-pill cta-pill--white cta-pill--full" data-i18n="f.submit">
+            Получить электронный VIP-билет
+          </button>
+        </form>
+
+        <!-- Holographic 3D-Tilt Digital Pass -->
+        <div id="wallet-pass-wrap" class="wallet-wrap" hidden>
+          <div class="wallet-pass" id="wallet-pass">
+            <div class="wallet-pass__holo" aria-hidden="true"></div>
+            <div class="wallet-pass__top">
+              <span>AVESTO GROUP · 10 YEARS</span>
+              <span class="wallet-badge">VIP PASS</span>
+            </div>
+            <div class="wallet-pass__body">
+              <div>
+                <small data-i18n="p.guest">Гость</small>
+                <strong class="w-name" id="p-name">—</strong>
+                <span class="w-comp" id="p-company"></span>
+                <div class="w-meta">
+                  <div><small data-i18n="p.date">Дата</small><strong>27.12.2026 · 18:00</strong></div>
+                  <div><small data-i18n="p.hall">Зал</small><strong>Grand Hall</strong></div>
+                  <div><small data-i18n="ev.lblTable">Стол</small><strong id="p-table">№ 04</strong></div>
+                  <div><small data-i18n="ev.lblSeat">Место</small><strong id="p-seat">№ 07</strong></div>
+                </div>
+              </div>
+              <div class="w-qr">
+                <div id="p-qr"></div>
+                <span id="p-code">AV10-0407</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="wallet-actions">
+            <button type="button" id="print-pass-btn" class="cta-pill cta-pill--white" data-i18n="p.save">Сохранить / Печать</button>
+            <button type="button" id="edit-rsvp-btn" class="cta-pill cta-pill--ghost" data-i18n="p.edit">Изменить</button>
+          </div>
+        </div>
+
+        <div id="decline-wrap" class="decline-wrap" hidden>
+          <h3 data-i18n="dec.title">Спасибо за ответ!</h3>
+          <p data-i18n="dec.desc">Будем рады видеть вас на будущих встречах AVESTO GROUP.</p>
+          <button type="button" id="reopen-rsvp-btn" class="cta-pill cta-pill--white" data-i18n="p.edit">Изменить решение</button>
+        </div>
+
+        <!-- MONUMENTAL ANIMATED FINALE: THE STORY CONTINUES. -->
+        <footer class="story-finale kinetic-reveal" id="story-finale">
+          <div class="story-finale__title" aria-label="THE STORY CONTINUES.">
+            <span class="sf-line" data-drift="-1"><span class="sf-word">THE STORY</span></span>
+            <span class="sf-line" data-drift="1"><span class="sf-word sf-word--glow">CONTINUES<i class="sf-dot">.</i></span></span>
+          </div>
+          <p class="story-finale__meta">
+            ҶДММ «Авесто Гуруҳ» · 2016–2026 · <a href="https://avesto.tj/" target="_blank" rel="noopener noreferrer">avesto.tj</a>
+          </p>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- Interactive Grand Hall Seating Modal -->
+  <div id="seating-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal__backdrop" data-close-modal></div>
+    <div class="modal__card">
+      <div class="modal__head">
+        <div>
+          <span class="kicker">GRAND HALL · DUSHANBE</span>
+          <h3 id="modal-title" class="modal__title" data-i18n="m.title">Схема рассадки</h3>
+        </div>
+        <button type="button" class="modal__close" data-close-modal aria-label="Закрыть">&times;</button>
+      </div>
+      <svg viewBox="0 0 600 350" fill="none" xmlns="http://www.w3.org/2000/svg" class="seating-svg">
+        <rect x="10" y="10" width="580" height="330" rx="22" fill="#F4F8F7" />
+        <path d="M170 22 H430 C430 58 390 72 300 72 C210 72 170 58 170 22 Z" fill="url(#avGrad)" />
+        <text x="300" y="52" text-anchor="middle" fill="#FFFFFF" font-family="'Unbounded', sans-serif" font-size="11" font-weight="700" letter-spacing="2">STAGE</text>
+        <g id="tables-layer"></g>
+      </svg>
+      <div class="modal__legend">
+        <span><i class="lg-dot lg-dot--you"></i> <span data-i18n="m.you">Ваш стол</span></span>
+        <span><i class="lg-dot lg-dot--vip"></i> VIP</span>
+        <span><i class="lg-dot"></i> <span data-i18n="m.other">Другие столы</span></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js?v=21"></script>
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+  <script type="module">
+/* ==========================================================================
+   AVESTO 10 — стеклянный 3D-хронометр на первом экране
+   Внешнее кольцо: 60 стеклянных лопастей = 60 секунд. Активная секунда
+   вспыхивает кремово-лаймовым и выдвигается, рядом бежит волна.
+   Внутреннее кольцо: 24 лопасти = часы суток; горят оставшиеся часы.
+   Палитра бренда: лес #04231A · изумруд #1C8C45 · лист #3DB45E · лайм #B9E85A · крем #F4F5E6
+   ========================================================================== */
+import * as THREE from 'three';
+
+const canvas = document.getElementById('hx-canvas');
+const stage = document.getElementById('hx-stage');
+if (canvas && stage) {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  } catch (e) { renderer = null; }
+
+  if (renderer) {
+    const mobile = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    const FOV = 34;
+    const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200);
+
+    // свет в цветах бренда
+    scene.add(new THREE.AmbientLight(0xE9F3D2, 0.7));
+    const keyLime = new THREE.DirectionalLight(0xD6F27A, 3.2); keyLime.position.set(8, 5, 7); scene.add(keyLime);
+    const keyLeaf = new THREE.DirectionalLight(0x3DB45E, 3.0); keyLeaf.position.set(-8, 2, 7); scene.add(keyLeaf);
+    const rimTop = new THREE.DirectionalLight(0xF4F5E6, 2.0); rimTop.position.set(0, 10, 5); scene.add(rimTop);
+
+    const cLime = new THREE.Color('#C6EE62');
+    const cLeaf = new THREE.Color('#3DB45E');
+    const cEmer = new THREE.Color('#1C8C45');
+    const cCream = new THREE.Color('#F4F5E6');
+    const ringColor = (t) => {
+      const c = new THREE.Color();
+      if (t < 0.35) c.copy(cLime).lerp(cLeaf, t / 0.35);
+      else if (t < 0.7) c.copy(cLeaf).lerp(cEmer, (t - 0.35) / 0.35);
+      else c.copy(cEmer).lerp(cLime, (t - 0.7) / 0.3);
+      return c;
+    };
+
+    function blade(w, h, d, r) {
+      const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+      s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+      s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+      s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+      const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.015, bevelThickness: 0.015 });
+      g.center();
+      return g;
+    }
+
+    const group = new THREE.Group();
+    scene.add(group);
+
+    // внешнее кольцо — 60 секунд
+    const OUTER_R = 4.35;
+    const RING_EXTENT = OUTER_R + 1.3;  // радиус кольца с длиной лопасти и выдвижением
+    const gTick = blade(0.24, 1.55, 0.048, 0.04), gMajor = blade(0.32, 2.15, 0.06, 0.05);
+    const secBlades = [];
+    for (let i = 0; i < 60; i++) {
+      const major = i % 5 === 0, t = i / 60, col = ringColor(t);
+      const mat = new THREE.MeshPhysicalMaterial({
+        color: col.clone(), emissive: col.clone().multiplyScalar(major ? 0.3 : 0.16),
+        roughness: 0.16, metalness: 0.05, transparent: true, opacity: major ? 0.86 : 0.66,
+        clearcoat: 1, clearcoatRoughness: 0.08, side: THREE.DoubleSide
+      });
+      const geom = major ? gMajor : gTick;
+      const mesh = new THREE.Mesh(geom, mat);
+      const edgeMat = new THREE.LineBasicMaterial({ color: col.clone().offsetHSL(0, 0.05, 0.22), transparent: true, opacity: major ? 0.55 : 0.28 });
+      mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geom, 28), edgeMat));
+      const pivot = new THREE.Group();
+      pivot.rotation.z = -t * Math.PI * 2;      // по часовой от 12
+      mesh.position.set(0, OUTER_R, 0);
+      mesh.rotation.y = 0.52;
+      pivot.add(mesh); group.add(pivot);
+      secBlades.push({ mesh, mat, edgeMat, col, major });
+    }
+
+    // внутреннее кольцо — 24 часа
+    const INNER_R = 2.85, gHour = blade(0.22, 0.95, 0.04, 0.035), hourBlades = [];
+    for (let h = 0; h < 24; h++) {
+      const t = h / 24, col = ringColor((t + 0.45) % 1);
+      const mat = new THREE.MeshPhysicalMaterial({ color: col, emissive: col.clone().multiplyScalar(0.18), roughness: 0.2, transparent: true, opacity: 0.45, clearcoat: 1 });
+      const mesh = new THREE.Mesh(gHour, mat);
+      const pivot = new THREE.Group(); pivot.rotation.z = -t * Math.PI * 2;
+      mesh.position.set(0, INNER_R, -0.55); mesh.rotation.y = -0.45;
+      pivot.add(mesh); group.add(pivot);
+      hourBlades.push({ mesh, mat, col });
+    }
+
+    // размещение кольца ровно там, где скрипт сайта поставил центр отсчёта (window.__hxGeo)
+    function place() {
+      const g = window.__hxGeo; if (!g) return;
+      renderer.setSize(g.W, g.H, false);
+      camera.aspect = g.W / g.H;
+      const visH = g.H * RING_EXTENT / g.R;                               // сколько мировых единиц по высоте
+      camera.position.set(0, 0, visH / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2))));
+      camera.updateProjectionMatrix();
+      const visW = visH * camera.aspect;
+      group.position.set((g.cx / g.W - 0.5) * visW, -(g.cy / g.H - 0.5) * visH, 0);
+    }
+    window.addEventListener('hxgeo', place);
+    place();
+
+    let ptrX = 0, ptrY = 0, curX = 0, curY = 0;
+    window.addEventListener('pointermove', (e) => { ptrX = (e.clientX / window.innerWidth - 0.5) * 2; ptrY = (e.clientY / window.innerHeight - 0.5) * 2; }, { passive: true });
+
+    let visible = true;
+    new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(stage);
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      if (!visible) return;
+      const t = reduce ? 0 : clock.getElapsedTime();
+      const tm = window.__hxTime || { h: 0, s: 0, pulse: 0 };
+      curX += (ptrX - curX) * 0.04; curY += (ptrY - curY) * 0.04;
+      group.rotation.x = 0.22 + Math.sin(t * 0.4) * 0.05 + curY * 0.14;
+      group.rotation.y = -0.16 + Math.cos(t * 0.32) * 0.07 + curX * 0.2;
+
+      const active = (60 - tm.s) % 60;                                  // активная лопасть идёт обратным отсчётом
+      const since = Math.min(1, (performance.now() - tm.pulse) / 850);
+      for (let i = 0; i < 60; i++) {
+        const b = secBlades[i];
+        let dist = Math.abs(i - active); dist = Math.min(dist, 60 - dist);
+        const prox = Math.max(0, 1 - dist / 6);
+        const boost = dist === 0 ? 1 - since * 0.4 : 0;
+        const wave = Math.sin(t * 1.4 - i * 0.22) * 0.12;
+        b.mesh.position.y += (OUTER_R + wave + prox * 0.55 + boost * 0.45 - b.mesh.position.y) * 0.14;
+        b.mesh.position.z += (prox * 0.55 + boost * 0.35 - b.mesh.position.z) * 0.14;
+        b.mesh.rotation.y = 0.52 - prox * 0.38;
+        if (dist === 0) {
+          b.mat.color.lerp(cCream, 0.3);
+          b.mat.emissive.copy(cLime).multiplyScalar(1.3);
+          b.mat.opacity = 0.97; b.edgeMat.opacity = 0.95;
+        } else {
+          b.mat.color.lerp(b.col, 0.12);
+          b.mat.emissive.copy(b.col).multiplyScalar((b.major ? 0.3 : 0.16) + prox * 0.5);
+          b.mat.opacity = (b.major ? 0.82 : 0.62) + prox * 0.22;
+          b.edgeMat.opacity = (b.major ? 0.52 : 0.26) + prox * 0.4;
+        }
+      }
+      for (let h = 0; h < 24; h++) {
+        const hb = hourBlades[h], lit = h <= tm.h;
+        hb.mesh.position.z = -0.55 + Math.sin(t * 0.9 + h * 0.4) * 0.08 + (lit ? 0.18 : 0);
+        hb.mat.opacity = lit ? 0.75 : 0.2;
+        hb.mat.emissive.copy(hb.col).multiplyScalar(lit ? 0.42 : 0.08);
+      }
+      renderer.render(scene, camera);
+    }
+    animate();
+    stage.classList.add('has-3d');
+  }
+}
+
+  </script>
+</body>
+</html>
