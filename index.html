@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=20" />
+  <link rel="stylesheet" href="styles.css?v=23" />
 </head>
 <body>
 
@@ -28,7 +28,7 @@
           <linearGradient id="avGrad" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
             <stop stop-color="#C6EE62" />
             <stop offset="0.45" stop-color="#1C8C45" />
-            <stop offset="0.78" stop-color="#3DB45E" />
+            <stop offset="0.78" stop-color="#48AD69" />
             <stop offset="1" stop-color="#0A3A28" />
           </linearGradient>
         </defs>
@@ -89,7 +89,17 @@
           <h1 class="hx-date"><span class="hx-d" id="hx-d">27</span><span class="hx-m" id="hx-m" data-i18n="hx.month">декабря</span></h1>
           <p class="hx-meta"><b>2026</b> · 18:00 · <span data-i18n="hero.placeOnly">Grand Hall, Душанбе</span></p>
         </div>
-        <div class="hx-stage" id="hx-stage" aria-label="Обратный отсчёт до вечера"></div>
+        <div class="hx-stage" id="hx-stage" aria-label="Обратный отсчёт до вечера">
+          <canvas class="hx-canvas" id="hx-canvas" aria-hidden="true"></canvas>
+          <div class="hx-read">
+            <div class="hx-read__days"><span class="hx-read__dn" data-hx="d">00</span><span class="hx-read__dl" data-hx="dl">дней до вечера</span></div>
+            <div class="hx-read__hms">
+              <span class="hx-cell"><b data-hx="h">00</b><small data-hx="uh">час</small></span><i>:</i>
+              <span class="hx-cell"><b data-hx="m">00</b><small data-hx="um">мин</small></span><i>:</i>
+              <span class="hx-cell hx-cell--s"><b data-hx="s">00</b><small data-hx="us">сек</small></span>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="hero-legacy" hidden>
@@ -340,7 +350,7 @@
               </linearGradient>
               <linearGradient id="arcGrad" x1="0" y1="0" x2="1" y2="0">
                 <stop stop-color="#1C8C45" />
-                <stop offset="0.6" stop-color="#3DB45E" />
+                <stop offset="0.6" stop-color="#48AD69" />
                 <stop offset="1" stop-color="#0A3A28" />
               </linearGradient>
               <filter id="mapLift" x="-12%" y="-12%" width="124%" height="124%">
@@ -546,6 +556,171 @@
     </div>
   </div>
 
-  <script src="script.js?v=20"></script>
+  <script src="script.js?v=22"></script>
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+  <script type="module">
+/* ==========================================================================
+   AVESTO 10 — стеклянный 3D-хронометр на первом экране
+   Внешнее кольцо: 60 стеклянных лопастей = 60 секунд. Активная секунда
+   вспыхивает кремово-лаймовым и выдвигается, рядом бежит волна.
+   Внутреннее кольцо: 24 лопасти = часы суток; горят оставшиеся часы.
+   Палитра бренда: лес #04231A · изумруд #1C8C45 · лист #48AD69 · лайм #C3E27C · крем #F6F4E8
+   ========================================================================== */
+import * as THREE from 'three';
+
+const canvas = document.getElementById('hx-canvas');
+const stage = document.getElementById('hx-stage');
+if (canvas && stage) {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  } catch (e) { renderer = null; }
+
+  if (renderer) {
+    const mobile = window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    const FOV = 34;
+    const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200);
+
+    // свет в цветах бренда
+    scene.add(new THREE.AmbientLight(0xE9F3D2, 0.7));
+    const keyLime = new THREE.DirectionalLight(0xDCEDA2, 3.2); keyLime.position.set(8, 5, 7); scene.add(keyLime);
+    const keyLeaf = new THREE.DirectionalLight(0x48AD69, 3.0); keyLeaf.position.set(-8, 2, 7); scene.add(keyLeaf);
+    const rimTop = new THREE.DirectionalLight(0xF6F4E8, 2.0); rimTop.position.set(0, 10, 5); scene.add(rimTop);
+
+    const cLime = new THREE.Color('#C6EE62');
+    const cLeaf = new THREE.Color('#48AD69');
+    const cEmer = new THREE.Color('#1C8C45');
+    const cCream = new THREE.Color('#F6F4E8');
+    const ringColor = (t) => {
+      const c = new THREE.Color();
+      if (t < 0.35) c.copy(cLime).lerp(cLeaf, t / 0.35);
+      else if (t < 0.7) c.copy(cLeaf).lerp(cEmer, (t - 0.35) / 0.35);
+      else c.copy(cEmer).lerp(cLime, (t - 0.7) / 0.3);
+      return c;
+    };
+
+    function blade(w, h, d, r) {
+      const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+      s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+      s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+      s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+      const g = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSegments: 2, steps: 1, bevelSize: 0.015, bevelThickness: 0.015 });
+      g.center();
+      return g;
+    }
+
+    const group = new THREE.Group();
+    scene.add(group);
+
+    // внешнее кольцо — 60 секунд
+    const OUTER_R = 4.35;
+    const RING_EXTENT = OUTER_R + 1.3;  // радиус кольца с длиной лопасти и выдвижением
+    const gTick = blade(0.24, 1.55, 0.048, 0.04), gMajor = blade(0.32, 2.15, 0.06, 0.05);
+    const secBlades = [];
+    for (let i = 0; i < 60; i++) {
+      const major = i % 5 === 0, t = i / 60, col = ringColor(t);
+      const mat = new THREE.MeshPhysicalMaterial({
+        color: col.clone(), emissive: col.clone().multiplyScalar(major ? 0.3 : 0.16),
+        roughness: 0.16, metalness: 0.05, transparent: true, opacity: major ? 0.86 : 0.66,
+        clearcoat: 1, clearcoatRoughness: 0.08, side: THREE.DoubleSide
+      });
+      const geom = major ? gMajor : gTick;
+      const mesh = new THREE.Mesh(geom, mat);
+      const edgeMat = new THREE.LineBasicMaterial({ color: col.clone().offsetHSL(0, 0.05, 0.22), transparent: true, opacity: major ? 0.55 : 0.28 });
+      mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geom, 28), edgeMat));
+      const pivot = new THREE.Group();
+      pivot.rotation.z = -t * Math.PI * 2;      // по часовой от 12
+      mesh.position.set(0, OUTER_R, 0);
+      mesh.rotation.y = 0.52;
+      pivot.add(mesh); group.add(pivot);
+      secBlades.push({ mesh, mat, edgeMat, col, major });
+    }
+
+    // внутреннее кольцо — 24 часа
+    const INNER_R = 2.85, gHour = blade(0.22, 0.95, 0.04, 0.035), hourBlades = [];
+    for (let h = 0; h < 24; h++) {
+      const t = h / 24, col = ringColor((t + 0.45) % 1);
+      const mat = new THREE.MeshPhysicalMaterial({ color: col, emissive: col.clone().multiplyScalar(0.18), roughness: 0.2, transparent: true, opacity: 0.45, clearcoat: 1 });
+      const mesh = new THREE.Mesh(gHour, mat);
+      const pivot = new THREE.Group(); pivot.rotation.z = -t * Math.PI * 2;
+      mesh.position.set(0, INNER_R, -0.55); mesh.rotation.y = -0.45;
+      pivot.add(mesh); group.add(pivot);
+      hourBlades.push({ mesh, mat, col });
+    }
+
+    // размещение кольца ровно там, где скрипт сайта поставил центр отсчёта (window.__hxGeo)
+    function place() {
+      const g = window.__hxGeo; if (!g) return;
+      renderer.setSize(g.W, g.H, false);
+      camera.aspect = g.W / g.H;
+      const visH = g.H * RING_EXTENT / g.R;                               // сколько мировых единиц по высоте
+      camera.position.set(0, 0, visH / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2))));
+      camera.updateProjectionMatrix();
+      const visW = visH * camera.aspect;
+      group.position.set((g.cx / g.W - 0.5) * visW, -(g.cy / g.H - 0.5) * visH, 0);
+    }
+    window.addEventListener('hxgeo', place);
+    place();
+
+    let ptrX = 0, ptrY = 0, curX = 0, curY = 0;
+    window.addEventListener('pointermove', (e) => { ptrX = (e.clientX / window.innerWidth - 0.5) * 2; ptrY = (e.clientY / window.innerHeight - 0.5) * 2; }, { passive: true });
+
+    let visible = true;
+    new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(stage);
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      if (!visible) return;
+      const t = reduce ? 0 : clock.getElapsedTime();
+      const tm = window.__hxTime || { h: 0, s: 0, pulse: 0 };
+      curX += (ptrX - curX) * 0.04; curY += (ptrY - curY) * 0.04;
+      group.rotation.x = 0.22 + Math.sin(t * 0.4) * 0.05 + curY * 0.14;
+      group.rotation.y = -0.16 + Math.cos(t * 0.32) * 0.07 + curX * 0.2;
+
+      const active = (60 - tm.s) % 60;                                  // активная лопасть идёт обратным отсчётом
+      const since = Math.min(1, (performance.now() - tm.pulse) / 850);
+      for (let i = 0; i < 60; i++) {
+        const b = secBlades[i];
+        let dist = Math.abs(i - active); dist = Math.min(dist, 60 - dist);
+        const prox = Math.max(0, 1 - dist / 6);
+        const boost = dist === 0 ? 1 - since * 0.4 : 0;
+        const wave = Math.sin(t * 1.4 - i * 0.22) * 0.12;
+        b.mesh.position.y += (OUTER_R + wave + prox * 0.55 + boost * 0.45 - b.mesh.position.y) * 0.14;
+        b.mesh.position.z += (prox * 0.55 + boost * 0.35 - b.mesh.position.z) * 0.14;
+        b.mesh.rotation.y = 0.52 - prox * 0.38;
+        if (dist === 0) {
+          b.mat.color.lerp(cCream, 0.3);
+          b.mat.emissive.copy(cLime).multiplyScalar(1.3);
+          b.mat.opacity = 0.97; b.edgeMat.opacity = 0.95;
+        } else {
+          b.mat.color.lerp(b.col, 0.12);
+          b.mat.emissive.copy(b.col).multiplyScalar((b.major ? 0.3 : 0.16) + prox * 0.5);
+          b.mat.opacity = (b.major ? 0.82 : 0.62) + prox * 0.22;
+          b.edgeMat.opacity = (b.major ? 0.52 : 0.26) + prox * 0.4;
+        }
+      }
+      for (let h = 0; h < 24; h++) {
+        const hb = hourBlades[h], lit = h <= tm.h;
+        hb.mesh.position.z = -0.55 + Math.sin(t * 0.9 + h * 0.4) * 0.08 + (lit ? 0.18 : 0);
+        hb.mat.opacity = lit ? 0.75 : 0.2;
+        hb.mat.emissive.copy(hb.col).multiplyScalar(lit ? 0.42 : 0.08);
+      }
+      renderer.render(scene, camera);
+    }
+    animate();
+    stage.classList.add('has-3d');
+  }
+}
+
+  </script>
 </body>
 </html>

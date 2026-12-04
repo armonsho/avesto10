@@ -125,7 +125,7 @@
      ------------------------------------------------------------------------ */
   const I18N = {
     ru: {
-      'hx.years': 'лет', 'hx.hour': 'час', 'hx.month': 'декабря', 'hx.min': 'мин', 'hx.sec': 'сек', 'hx.left': 'до вечера',
+      'hx.years': 'лет', 'hx.month': 'декабря', 'hx.min': 'мин', 'hx.sec': 'сек', 'hx.left': 'до вечера',
       'st.1': '<em>10</em> лет<br />созидания',
       'st.2': '<em>22</em> компании.<br /><em>4</em> региона.<br />Одна страна.',
       'st.3': 'Заводы, дороги<br />и города',
@@ -157,7 +157,7 @@
       'm.title': 'Схема рассадки', 'm.you': 'Ваш стол', 'm.other': 'Другие столы'
     },
     tj: {
-      'hx.years': 'сол', 'hx.hour': 'соат', 'hx.month': 'декабр', 'hx.min': 'дақ', 'hx.sec': 'сон', 'hx.left': 'то шом',
+      'hx.years': 'сол', 'hx.month': 'декабр', 'hx.min': 'дақ', 'hx.sec': 'сон', 'hx.left': 'то шом',
       'st.1': '<em>10</em> соли<br />созандагӣ',
       'st.2': '<em>22</em> ширкат.<br /><em>4</em> минтақа.<br />Як кишвар.',
       'st.3': 'Корхонаҳо, роҳҳо<br />ва шаҳрҳо',
@@ -189,7 +189,7 @@
       'm.title': 'Нақшаи мизҳо', 'm.you': 'Мизи шумо', 'm.other': 'Дигар мизҳо'
     },
     en: {
-      'hx.years': 'years', 'hx.hour': 'hrs', 'hx.month': 'December', 'hx.min': 'min', 'hx.sec': 'sec', 'hx.left': 'to the evening',
+      'hx.years': 'years', 'hx.month': 'December', 'hx.min': 'min', 'hx.sec': 'sec', 'hx.left': 'to the evening',
       'st.1': '<em>10</em> years<br />of building',
       'st.2': '<em>22</em> companies.<br /><em>4</em> regions.<br />One country.',
       'st.3': 'Factories, roads<br />and cities',
@@ -967,80 +967,130 @@
   })();
 
   /* ------------------------------------------------------------------------
-     11. ПЕРВЫЙ ЭКРАН: стеклянный 3D-хронометр (clock3d.js) + крупный отсчёт в его центре
+     11. ЧАСЫ-ДУГА НА ПЕРВОМ ЭКРАНЕ: минуты и секунды на двух дугах + дни
      ------------------------------------------------------------------------ */
-  (function heroClock() {
+  (function arcClock() {
     const stage = document.getElementById('hx-stage');
     if (!stage) return;
     const hx = (k) => (I18N[currentLang] && I18N[currentLang][k]) || I18N.ru[k];
     const pad = (n) => String(n).padStart(2, '0');
-    const isMob = () => window.innerWidth <= 760;
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const easeOut = (t) => 1 - Math.pow(1 - t, 4);
+    const mod60 = (x) => pad(((x % 60) + 60) % 60);
+    // стоит на целом и за последние w доли единицы «докатывается» к следующему (отсчёт идёт вниз)
+    const roll = (x, w) => { const n = Math.floor(x), f = x - n, k = Math.min(1, f / w); return n - (1 - k * k * (3 - 2 * k)); };
     const dayWord = (n) => {
       if (currentLang === 'en') return n === 1 ? 'day' : 'days';
       if (currentLang === 'tj') return 'рӯз';
       const a = n % 10, b = n % 100;
       return a === 1 && b !== 11 ? 'день' : a >= 2 && a <= 4 && (b < 10 || b >= 20) ? 'дня' : 'дней';
     };
-    const read = stage.querySelector('.hx-read');
-    const dN = stage.querySelector('[data-hx="d"]'), dL = stage.querySelector('[data-hx="dl"]');
-    const hN = stage.querySelector('[data-hx="h"]'), mN = stage.querySelector('[data-hx="m"]'), sN = stage.querySelector('[data-hx="s"]');
-    const uH = stage.querySelector('[data-hx="uh"]'), uM = stage.querySelector('[data-hx="um"]'), uS = stage.querySelector('[data-hx="us"]');
-    const dEl = document.getElementById('hx-d'), mEl = document.getElementById('hx-m');
-    const copyEl = document.querySelector('.hx-copy');
+    const isMob = () => window.innerWidth <= 760;
 
-    let daysPx = 0, lineY = 0;
-    function layout() {
-      const W = stage.clientWidth, H = stage.clientHeight, m = isMob();
-      const cx = m ? W * 0.5 : W * 0.7, cy = H * 0.5;
-      const R = m ? W * 0.47 : Math.min(H * 0.44, W * 0.27);        // внешний радиус кольца в пикселях
-      daysPx = R * 0.5;
-      read.style.left = `${cx}px`; read.style.top = `${cy}px`;
-      read.style.fontSize = `${daysPx}px`;
-      lineY = cy;
-      window.__hxGeo = { W, H, cx, cy, R };
-      window.dispatchEvent(new Event('hxgeo'));
+    function ring(o) {
+      const el = document.createElement('div'); el.className = 'hx-ring'; stage.appendChild(el);
+      const nums = [], dots = [];
+      for (let k = 0; k < o.count; k++) {
+        const n = document.createElement('span'); n.className = 'hx-num'; stage.appendChild(n); nums.push(n);
+        const d = document.createElement('i'); d.className = 'hx-dot'; stage.appendChild(d); dots.push(d);
+      }
+      const g = { cx: 0, cy: 0, R: 0, fs: 16, big: 32 };
+      return {
+        layout(cx, cy, R, fs, big) { Object.assign(g, { cx, cy, R, fs, big }); el.style.width = el.style.height = `${2 * R}px`; el.style.transform = `translate(${cx - R}px,${cy - R}px)`; },
+        update(cur) {
+          const base = Math.round(cur), half = (o.count - 1) / 2;
+          nums.forEach((n, k) => {
+            const v = base + k - half;
+            const th = (v - cur) * o.step;
+            const a = Math.abs(th);
+            const mid = a < o.step * 0.5;
+            const txt = mod60(v);
+            if (n.textContent !== txt) n.textContent = txt;
+            n.classList.toggle('is-mid', mid);
+            n.style.fontSize = `${mid ? g.big : g.fs}px`;
+            n.style.opacity = mid ? '1' : (clamp(1 - a / o.fade, 0, 1) * 0.9).toFixed(3);
+            const rt = g.R + (mid ? g.big * 0.95 : g.fs * 1.35);
+            n.style.transform = `translate(${g.cx}px,${g.cy}px) rotate(${th}deg) translateX(${-rt}px) translate(-50%,-50%)`;
+            dots[k].style.opacity = clamp(1 - a / o.fade, 0, 1).toFixed(3);
+            dots[k].style.transform = `translate(${g.cx}px,${g.cy}px) rotate(${th}deg) translateX(${-g.R}px)`;
+          });
+        }
+      };
     }
 
-    // «27» — того же размера, что дни в центре часов, и на одной с ними линии; «декабря» — по ширине «27»
+    const mins = ring({ count: 11, step: 15, fade: 66 });
+    const secs = ring({ count: 13, step: 13, fade: 62 });
+    const pin = document.createElement('i'); pin.className = 'hx-pin'; stage.appendChild(pin);
+    const unit = () => { const e = document.createElement('span'); e.className = 'hx-unit'; stage.appendChild(e); return e; };
+    const uM = unit(), uS = unit();
+    const days = document.createElement('div'); days.className = 'hx-days';
+    days.innerHTML = '<span class="hx-days__n"></span><span class="hx-days__l"></span>';
+    stage.appendChild(days);
+    const dN = days.querySelector('.hx-days__n'), dL = days.querySelector('.hx-days__l');
+
+    let geo = null;
+    function layout() {
+      const W = stage.clientWidth, H = stage.clientHeight, m = isMob();
+      const big = m ? W * 0.15 : Math.min(H * 0.17, W * 0.1);
+      const fs = big * 0.5;
+      const R0 = m ? W * 1.25 : H * 1.25, gap = big * 2.0, cy = m ? H * 0.5 : H / 2;
+      const LxOut = m ? W * 0.56 : W * 0.7, cx = LxOut + R0;
+      mins.layout(cx, cy, R0, fs, big);
+      secs.layout(cx, cy, R0 - gap, fs, big);
+      const LxIn = LxOut + gap;
+      pin.style.transform = `translate(${LxIn}px,${cy}px)`;
+      uM.style.transform = `translate(${LxOut - big * 0.95}px,${cy + big * 0.62}px) translateX(-50%)`;
+      uS.style.transform = `translate(${LxIn - big * 0.95}px,${cy + big * 0.62}px) translateX(-50%)`;
+      const dRight = LxOut - big * 0.95 - big * 0.75;
+      days.style.fontSize = `${big}px`;
+      days.style.transform = `translate(${dRight}px,${cy - big * 0.5}px) translateX(-100%)`;
+      geo = { W, H }; bigPx = big; lineY = cy;
+    }
+
+    // дата: «27» того же размера, что цифры часов, и на одной с ними линии; «декабря» — по ширине «27»
+    const dEl = document.getElementById('hx-d'), mEl = document.getElementById('hx-m');
+    const copyEl = document.querySelector('.hx-copy');
+    let bigPx = 0, lineY = 0;
     function fitDate() {
-      if (!dEl || !mEl || !daysPx) return;
-      dEl.style.fontSize = `${daysPx * 1.02}px`;
+      if (!dEl || !mEl || !bigPx) return;
+      dEl.style.fontSize = `${bigPx * 1.02}px`;
       mEl.style.fontSize = '';
       const base = parseFloat(getComputedStyle(mEl).fontSize);
       const wd = dEl.getBoundingClientRect().width, wm = mEl.getBoundingClientRect().width;
       if (wd > 0 && wm > 0) mEl.style.fontSize = `${base * (wd / wm)}px`;
       if (copyEl && !isMob()) {
-        copyEl.style.transform = 'none'; copyEl.style.top = '0px';
+        copyEl.style.transform = 'none';
+        copyEl.style.top = '0px';
         const cr = copyEl.getBoundingClientRect(), dr = dEl.getBoundingClientRect();
-        const dayEl = dN.getBoundingClientRect(), rr = stage.getBoundingClientRect();
-        const target = dayEl.top - rr.top + dayEl.height * 0.53;      // центр цифр дней
-        copyEl.style.top = `${target - (dr.top - cr.top + dr.height * 0.53)}px`;
+        const dMid = dr.top - cr.top + dr.height * 0.53;
+        copyEl.style.top = `${lineY - dMid}px`;
       } else if (copyEl) { copyEl.style.top = ''; copyEl.style.transform = ''; }
     }
 
-    let lastSec = -1;
-    window.__hxTime = { h: 0, m: 0, s: 0, pulse: 0 };
-    function frame() {
+    let start = null, lastDay = -1, lastS = NaN, lastM = NaN, hxVisible = true;
+    new IntersectionObserver((es) => { hxVisible = es[0].isIntersecting; }).observe(stage);
+    function frame(now) {
+      if (start === null) start = now;
       const l = Math.max(0, targetTs - Date.now());
-      const s = Math.floor(l / 1000) % 60;
-      if (s !== lastSec) {
-        lastSec = s;
-        const d = Math.floor(l / 86400000), h = Math.floor(l / 3600000) % 24, mm = Math.floor(l / 60000) % 60;
-        dN.textContent = pad(d); dL.textContent = `${dayWord(d)} ${hx('hx.left')}`;
-        hN.textContent = pad(h); mN.textContent = pad(mm); sN.textContent = pad(s);
-        uH.textContent = hx('hx.hour'); uM.textContent = hx('hx.min'); uS.textContent = hx('hx.sec');
-        sN.classList.remove('is-tick'); void sN.offsetWidth; sN.classList.add('is-tick');
-        Object.assign(window.__hxTime, { h, m: mm, s, pulse: performance.now() });
-      }
+      const intro = easeOut(clamp((now - start) / 2200, 0, 1));
+      const spin = (1 - intro) * 30;
+      if (!hxVisible) { requestAnimationFrame(frame); return; }
+      const sc = roll(l / 1000, 0.38) + spin, mc = roll(l / 60000, 0.006) + spin * 0.5;
+      if (!(Math.abs(sc - lastS) <= 1e-4)) { secs.update(sc); lastS = sc; }   // секундная дуга — каждую секунду
+      if (!(Math.abs(mc - lastM) <= 1e-5)) { mins.update(mc); lastM = mc; }   // минутная — раз в минуту
+      const dd = Math.floor(l / 86400000);
+      if (dd !== lastDay) { lastDay = dd; dN.textContent = pad(dd); }
+      dL.textContent = `${dayWord(dd)} ${hx('hx.left')}`;
+      uM.textContent = hx('hx.min'); uS.textContent = hx('hx.sec');
       requestAnimationFrame(frame);
     }
 
-    const relayout = () => { layout(); fitDate(); };
+    const relayout = () => { layout(); fitDate(); lastS = NaN; lastM = NaN; };
     window.addEventListener('resize', relayout);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
     const prevRefresh = window.__avestoMotionRefresh;
-    window.__avestoMotionRefresh = () => { if (prevRefresh) prevRefresh(); lastSec = -1; fitDate(); };
-    frame();
+    window.__avestoMotionRefresh = () => { if (prevRefresh) prevRefresh(); fitDate(); };
     relayout();
+    requestAnimationFrame(frame);
   })();
 })();
