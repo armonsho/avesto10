@@ -620,11 +620,11 @@
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
     c.setAttribute('cx', t.x); c.setAttribute('cy', t.y); c.setAttribute('r', isYou ? '23' : '20');
-    c.setAttribute('fill', isYou ? '#CFF73F' : t.vip ? '#2F7BFF' : '#1C2A22');
+    c.setAttribute('fill', isYou ? '#8364FF' : t.vip ? '#12B85B' : '#D4E6DC');
     g.appendChild(c);
     const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
     txt.setAttribute('x', t.x); txt.setAttribute('y', t.y + 4); txt.setAttribute('text-anchor', 'middle');
-    txt.setAttribute('fill', isYou ? '#0A0D0B' : t.vip ? '#FFFFFF' : 'rgba(255,255,255,0.72)');
+    txt.setAttribute('fill', isYou || t.vip ? '#FFFFFF' : '#0C1B15');
     txt.setAttribute('font-family', "'Manrope', sans-serif"); txt.setAttribute('font-size', '12'); txt.setAttribute('font-weight', '800');
     txt.textContent = t.id;
     g.appendChild(txt);
@@ -925,8 +925,10 @@
 
       /* Тёмная тема угловых элементов над тёмными сценами */
       if (story) {
-        const dark = true;
-        document.body.classList.toggle('ui-dark', dark || true);
+        const st = G(story, sy);
+        const dt = dateSec ? G(dateSec, sy) : null;
+        const dark = st.top < 60 && fillC < 0.55 && (dt ? dt.top + dt.h > 60 : true);
+        document.body.classList.toggle('ui-dark', dark);
       }
 
       /* Заголовки секций — пословный подъём из-под маски */
