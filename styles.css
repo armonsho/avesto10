@@ -2589,3 +2589,6 @@ body.ui-dark .rail-dot.is-active { background: var(--lime); }
   background: linear-gradient(180deg,
     #B9E85A 0%, #B9E85A 9%, #C8EC72 17%, #DAF09A 27%, #E9F2C2 36%, #F2F4DD 42%, #F4F5E6 46%, #F4F5E6 100%);
 }
+
+/* переключатель языков — только в самом верху страницы, при скролле уходит */
+.corner-lang { position: absolute; }
