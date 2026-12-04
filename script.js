@@ -823,6 +823,7 @@
     /* --- липкий hero: прилипает, когда его низ доходит до низа экрана --- */
     function layout() {
       if (hero) hero.style.top = `${Math.min(0, window.innerHeight - hero.offsetHeight)}px`;
+      if (drFill) drFill.style.setProperty('--dr-d', `${Math.ceil(Math.hypot(window.innerWidth / 2, window.innerHeight * 1.12) * 2.06)}px`);
       measure();
       dirty = true;
       kick();
@@ -835,6 +836,12 @@
     let lastY = -1;
     let dirty = true;
 
+    // пишем стиль, только если значение изменилось — меньше пересчётов на кадр
+    const last = new WeakMap();
+    function put(el, prop, v) {
+      let m = last.get(el); if (!m) { m = {}; last.set(el, m); }
+      if (m[prop] === v) return; m[prop] = v; el.style[prop] = v;
+    }
     function frame() {
       const y = window.scrollY;
       const delta = y - sy;
@@ -852,16 +859,16 @@
       if (hero && sy < hero.offsetHeight * 1.6) {
         const hp = clamp(sy / vh);
         if (heroTen) {
-          heroTen.style.transform = `translate3d(0, ${(-hp * 4).toFixed(2)}vh, 0) scale(${(1 + hp * 0.42).toFixed(4)})`;
-          heroTen.style.opacity = (1 - hp * 0.95).toFixed(3);
+          put(heroTen, 'transform', `translate3d(0, ${(-hp * 4).toFixed(2)}vh, 0) scale(${(1 + hp * 0.42).toFixed(4)})`);
+          put(heroTen, 'opacity', (1 - hp * 0.95).toFixed(3));
         }
-        if (heroMorph) heroMorph.style.transform = `translate3d(0, ${(-hp * 90).toFixed(1)}px, 0)`;
+        if (heroMorph) put(heroMorph, 'transform', `translate3d(0, ${(-hp * 90).toFixed(1)}px, 0)`);
         if (heroBar) {
-          heroBar.style.transform = `translate3d(0, ${(hp * 70).toFixed(1)}px, 0)`;
-          heroBar.style.opacity = clamp(1 - hp * 1.7).toFixed(3);
+          put(heroBar, 'transform', `translate3d(0, ${(hp * 70).toFixed(1)}px, 0)`);
+          put(heroBar, 'opacity', clamp(1 - hp * 1.7).toFixed(3));
         }
-        if (heroShade) heroShade.style.opacity = (hp * 0.92).toFixed(3);
-        if (girih && !touch) girih.style.transform = `translate(-50%, -50%) rotate(${(sy * 0.08).toFixed(2)}deg) scale(${(1 + hp * 0.5).toFixed(3)})`;
+        if (heroShade) put(heroShade, 'opacity', (hp * 0.92).toFixed(3));
+        if (girih && !touch) put(girih, 'transform', `translate(-50%, -50%) rotate(${(sy * 0.08).toFixed(2)}deg) scale(${(1 + hp * 0.5).toFixed(3)})`);
       }
 
       /* МАНИФЕСТ — слова всплывают снизу, фраза уходит вверх в размытие */
@@ -873,11 +880,11 @@
         const n = el._words.length;
         el._words.forEach((w, i) => {
           const e = easeOut(stagger(enter, i, n, 0.16));
-          w.style.transform = `translate3d(0, ${((1 - e) * 118).toFixed(1)}%, 0) rotate(${((1 - e) * 8).toFixed(2)}deg)`;
+          put(w, 'transform', `translate3d(0, ${((1 - e) * 118).toFixed(1)}%, 0) rotate(${((1 - e) * 8).toFixed(2)}deg)`);
         });
         const ex = clamp((vh * 0.36 - bottom) / (vh * 0.36));
-        el.style.opacity = (1 - ex * 0.95).toFixed(3);
-        el.style.transform = `translate3d(0, ${(-ex * 40).toFixed(1)}px, 0)`;
+        put(el, 'opacity', (1 - ex * 0.95).toFixed(3));
+        put(el, 'transform', `translate3d(0, ${(-ex * 40).toFixed(1)}px, 0)`);
       });
 
       /* Эмблема гириха в центре манифеста */
@@ -887,9 +894,9 @@
         const fadeIn = clamp((vh * 0.7 - top) / (vh * 0.7));
         const fadeOut = clamp((top + h) / (vh * 0.9));
         const pulse = 0.5 + 0.5 * Math.sin(sp * Math.PI * 7);
-        storyEmblem.style.transform = `rotate(${(sy * 0.06).toFixed(2)}deg) scale(${(0.72 + sp * 0.55 + pulse * 0.05).toFixed(3)})`;
-        storyEmblem.style.opacity = (fadeIn * fadeOut * 0.55).toFixed(3);
-        if (storyGlow) storyGlow.style.opacity = (fadeIn * fadeOut * (0.45 + pulse * 0.35)).toFixed(3);
+        put(storyEmblem, 'transform', `rotate(${(sy * 0.06).toFixed(2)}deg) scale(${(0.72 + sp * 0.55 + pulse * 0.05).toFixed(3)})`);
+        put(storyEmblem, 'opacity', (fadeIn * fadeOut * 0.55).toFixed(3));
+        if (storyGlow) put(storyGlow, 'opacity', (fadeIn * fadeOut * (0.45 + pulse * 0.35)).toFixed(3));
       }
 
       /* SAVE THE DATE — круг вырастает из-под экрана, «27» поднимается */
@@ -899,27 +906,26 @@
         const dp = clamp(-top / Math.max(1, h - vh));
         const pre = clamp((vh - top) / vh); // круг начинает расти ещё до прилипания
         fillC = easeInOut(clamp((pre * 0.35 + dp) / 0.55));
-        const R = fillC * Math.hypot(vw / 2, vh * 1.12) * 1.03;
-        drFill.style.clipPath = `circle(${R.toFixed(1)}px at 50% 112%)`;
+        put(drFill, 'transform', `translate(-50%, -50%) scale(${fillC.toFixed(4)})`);
 
         const eDay = clamp((dp - 0.22) / 0.26);
         drDigits.forEach((d, i) => {
           const e = easeOut(stagger(eDay, i, drDigits.length, 0.35));
-          d.style.transform = `translate3d(0, ${((1 - e) * 112).toFixed(1)}%, 0) rotate(${((1 - e) * 4).toFixed(2)}deg)`;
+          put(d, 'transform', `translate3d(0, ${((1 - e) * 112).toFixed(1)}%, 0) rotate(${((1 - e) * 4).toFixed(2)}deg)`);
         });
         if (drLine) {
           const e2 = easeOut(clamp((dp - 0.34) / 0.22));
-          drLine.style.transform = `translate3d(0, ${((1 - e2) * 115).toFixed(1)}%, 0)`;
+          put(drLine, 'transform', `translate3d(0, ${((1 - e2) * 115).toFixed(1)}%, 0)`);
         }
         const e3 = easeOut(clamp((dp - 0.42) / 0.22));
         drRest.forEach((n, i) => {
           const e = easeOut(clamp(e3 * 1.3 - i * 0.1));
-          n.style.opacity = e.toFixed(3);
-          n.style.transform = `translate3d(0, ${((1 - e) * 36).toFixed(1)}px, 0)`;
+          put(n, 'opacity', e.toFixed(3));
+          put(n, 'transform', `translate3d(0, ${((1 - e) * 36).toFixed(1)}px, 0)`);
         });
         if (drContent) {
           const out = clamp((dp - 0.86) / 0.14);
-          drContent.style.transform = `translate3d(0, ${(-out * 6).toFixed(2)}vh, 0) scale(${(1.06 - eDay * 0.06).toFixed(4)})`;
+          put(drContent, 'transform', `translate3d(0, ${(-out * 6).toFixed(2)}vh, 0) scale(${(1.06 - eDay * 0.06).toFixed(4)})`);
         }
       }
 
@@ -939,7 +945,7 @@
         const n = words.length;
         words.forEach((w, i) => {
           const e = easeOut(stagger(enter, i, n, 0.14));
-          w.style.transform = `translate3d(0, ${((1 - e) * 112).toFixed(1)}%, 0) rotate(${((1 - e) * 5).toFixed(2)}deg)`;
+          put(w, 'transform', `translate3d(0, ${((1 - e) * 112).toFixed(1)}%, 0) rotate(${((1 - e) * 5).toFixed(2)}deg)`);
         });
       });
 
@@ -948,8 +954,8 @@
         const { top, h } = G(constellation, sy);
         if (top < vh * 1.2 && top + h > -vh * 0.2) {
           const e = easeOut(clamp((vh - top) / (vh * 0.85)));
-          constellation.style.transform = `perspective(1100px) translate3d(0, ${((1 - e) * 90).toFixed(1)}px, 0) rotateX(${((1 - e) * 42).toFixed(2)}deg) scale(${(0.84 + e * 0.16).toFixed(4)})`;
-          constellation.style.opacity = (0.15 + e * 0.85).toFixed(3);
+          put(constellation, 'transform', `perspective(1100px) translate3d(0, ${((1 - e) * 90).toFixed(1)}px, 0) rotateX(${((1 - e) * 42).toFixed(2)}deg) scale(${(0.84 + e * 0.16).toFixed(4)})`);
+          put(constellation, 'opacity', (0.15 + e * 0.85).toFixed(3));
         }
       }
 
@@ -959,7 +965,7 @@
         if (top > vh * 1.3 || top < -vh) return;
         const e = easeOut(clamp((vh - top) / (vh * 0.8)));
         const dir = parseFloat(ln.dataset.drift || '1');
-        ln.style.transform = `translate3d(${(dir * (1 - e) * 24).toFixed(2)}vw, 0, 0)`;
+        put(ln, 'transform', `translate3d(${(dir * (1 - e) * 24).toFixed(2)}vw, 0, 0)`);
       });
 
       requestAnimationFrame(frame);

@@ -2144,3 +2144,72 @@ body.ui-dark .progress-line { background: linear-gradient(90deg, #B5FF4D, #4FE3F
 .is-touch *:not(.national-ribbon__track):not(.pin-wave):not(.dot-pulse) { animation-iteration-count: 1 !important; }
 .is-touch .hero__girih, .is-touch .section-chakan, .is-touch .wallet-pass__holo { display: none; }
 .is-touch .kinetic-reveal { filter: none !important; }
+
+/* ==========================================================================
+   v8 · ЦВЕТНОЙ ПЕРВЫЙ ЭКРАН + ещё оптимизация
+   ========================================================================== */
+.hero { background: #0FA856; }
+.hero__aurora {
+  background:
+    radial-gradient(42% 50% at 6% 62%, rgba(190, 255, 70, 0.95) 0%, rgba(190, 255, 70, 0) 70%),
+    radial-gradient(46% 56% at 96% 14%, rgba(131, 100, 255, 0.95) 0%, rgba(131, 100, 255, 0) 70%),
+    radial-gradient(60% 50% at 62% 104%, rgba(0, 194, 224, 0.95) 0%, rgba(0, 194, 224, 0) 70%),
+    linear-gradient(140deg, #13B65A 0%, #0FA856 34%, #08A3A8 66%, #5B49F0 100%);
+  background-size: 100% 100%;
+  animation: none;
+  opacity: 1;
+}
+.hero__girih g, .hero__girih svg * { stroke: rgba(255, 255, 255, 0.5) !important; }
+.hero__girih { opacity: 0.22; }
+
+/* текст первого экрана — белый на цвете */
+.hero .ht-d {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: #FFFFFF;
+  text-shadow: 0 18px 50px rgba(0, 50, 35, 0.28);
+}
+.motion-on .hero .ht-d, .motion-reduced .hero .ht-d { animation: htRise 1.35s var(--ease-expo) var(--d, 0s) forwards; }
+.hero .wm-word, .hero .date-month, .hero .morph-logo-words strong, .hero .morph-ten-words strong, .hero__subline strong { color: #FFFFFF; }
+.hero .hero-ten__years, .hero .date-meta, .hero .hero__subline, .hero .morph-logo-words span, .hero .morph-ten-words span { color: rgba(255, 255, 255, 0.86); }
+.hero .date-day, .hero .morph-ten-big {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: #FFFFFF;
+  animation: none;
+}
+.hero .date-right { border-left-color: rgba(255, 255, 255, 0.55); }
+.hero .hero-bar { border-top-color: rgba(255, 255, 255, 0.3); }
+.hero .hero__cd {
+  display: inline-block;
+  color: #FFFFFF;
+  background: rgba(6, 40, 26, 0.28);
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+.hero .cta-pill--primary { background: #FFFFFF; color: #08281A; box-shadow: 0 12px 34px -10px rgba(0, 40, 25, 0.45); }
+.hero .cta-pill--ghost { background: rgba(255, 255, 255, 0.16); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, 0.55); }
+.hero-ten::before, .dr__day::before { display: none; }
+
+/* композитные слои только для того, что двигается при скролле */
+.hero-ten, .hero-bar, #morph-stage, .dr__content, .story__emblem, .story__glow, .company-constellation { will-change: transform, opacity; }
+.hero__shade { will-change: opacity; }
+
+/* круг «Сохраните дату» — масштабируется трансформом, а не clip-path */
+.dr__fill {
+  inset: auto;
+  left: 50%;
+  top: 112%;
+  width: var(--dr-d, 3000px);
+  height: var(--dr-d, 3000px);
+  border-radius: 50%;
+  clip-path: none;
+  transform: translate(-50%, -50%) scale(0);
+  will-change: transform;
+}
+
+/* бегущая лента — только движение, без перелива цвета */
+.national-ribbon__track { animation: ribbonGlide 18s linear infinite; }
+.is-touch .national-ribbon__track { animation-duration: 28s; }
