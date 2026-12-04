@@ -724,8 +724,10 @@
     const docTop = (el) => { const r = el.getBoundingClientRect(); return { t: r.top + window.scrollY, h: r.height }; };
     function measure() {
       geo.clear();
-      [...splitEls, ...titles.map((x) => x.el), constellation, story, dateSec, ...driftLines, ...stGroups].forEach((el) => { if (el) geo.set(el, docTop(el)); });
+      [...splitEls, constellation, story, dateSec, ...driftLines, ...stGroups].forEach((el) => { if (el) geo.set(el, docTop(el)); });
+      titles.forEach(({ el }) => geo.set(el, { t: rawTop(el), h: el.offsetHeight }));
       if (hero) geo.set(hero, { t: 0, h: hero.offsetHeight });
+      if (typeof sections !== 'undefined') sections.forEach(({ el }) => geo.set(el, { t: rawTop(el), h: el.offsetHeight }));
     }
     const G = (el, sy) => { const g = geo.get(el) || docTop(el); return { top: g.t - sy, h: g.h }; };
 
@@ -750,6 +752,23 @@
       });
       storyEmblem.style.display = 'none'; storyGlow.style.display = 'none';
     }
+    // фразы не «едут» вместе со страницей — живут в липкой сцене, группы становятся таймлайном
+    const stTexts = [];
+    if (!reduce && story) {
+      const pin = story.querySelector('.story__pin');
+      const stage = document.createElement('div'); stage.className = 'st-stage';
+      stGroups.forEach((g) => { const t = g.querySelector('.st-text'); if (t) { stage.appendChild(t); stTexts.push(t); } });
+      pin.appendChild(stage); pin.removeAttribute('aria-hidden');
+      story.classList.add('st-staged');
+    }
+    const easeIn = (t) => t * t * t;
+    const easeOutBack = (t) => 1 + 2.70158 * Math.pow(t - 1, 3) + 1.70158 * Math.pow(t - 1, 2);
+    const sections = [
+      { el: document.querySelector('#s-evening > .container'), type: 'lift' },
+      { el: document.querySelector('#s-map .map-stage-full'), type: 'card' },
+      { el: document.querySelector('#s-rsvp .rsvp-scene__inner'), type: 'tilt' }
+    ].filter((x) => x.el);
+    const rawTop = (el) => { let t = 0, n = el; while (n) { t += n.offsetTop; n = n.offsetParent; } return t; };
     const dateSec = document.getElementById('s-date');
     const drFill = document.getElementById('dr-fill');
     const drContent = document.getElementById('dr-content');
@@ -767,19 +786,22 @@
     function splitChars(el) {
       if (!el._src) el._src = el.innerHTML;
       const lines = el.innerHTML.split(/<br\s*\/?>/i);
-      let inEm = false;
-      el.innerHTML = lines.map((line) => {
+      let inEm = false, wi = 0;
+      el.innerHTML = lines.map((line, li) => {
         const tokens = line.replace(/<\/?span[^>]*>/gi, '').trim().split(/\s+/).filter(Boolean);
         return tokens.map((tok) => {
+          const w = wi++;
           const opens = /<em>/i.test(tok), closes = /<\/em>/i.test(tok);
           const clean = tok.replace(/<\/?em>/gi, '');
           const acc = inEm || opens;
           if (opens && !closes) inEm = true;
           if (closes) inEm = false;
-          return `<span class="wd">${Array.from(clean).map((c) => `<span class="ch${acc ? ' acc' : ''}">${c}</span>`).join('')}</span>`;
+          return `<span class="wd">${Array.from(clean).map((c) => `<span class="ch${acc ? ' acc' : ''}" data-l="${li}" data-w="${w}">${c}</span>`).join('')}</span>`;
         }).join(' ');
       }).join('<br />');
       el._chars = Array.from(el.querySelectorAll('.ch'));
+      el._chars.forEach((c, i) => { c._l = +c.dataset.l; c._w = +c.dataset.w; c._r = Math.abs(Math.sin((i + 1) * 12.9898) * 43758.5453) % 1; });
+      el._words = wi; el._lines = lines.length;
     }
 
     function refresh() {
@@ -866,22 +888,52 @@
         if (girih && !touch) put(girih, 'transform', `translate(-50%, -50%) rotate(${(sy * 0.08).toFixed(2)}deg) scale(${(1 + hp * 0.5).toFixed(3)})`);
       }
 
-      /* МАНИФЕСТ — слова всплывают снизу, фраза уходит вверх в размытие */
-      splitEls.forEach((el) => {
-        const { top, h } = G(el, sy);
-        const bottom = top + h;
-        if (bottom < -vh * 0.2 || top > vh * 1.2) return;
-        const enter = clamp((vh * 0.98 - top) / (vh * 0.6));
-        const n = el._chars.length;
-        el._chars.forEach((c, i) => {
-          const e = easeOut(stagger(enter, i, n, 0.05));
-          const sg = i % 2 ? 1 : -1;
-          put(c, 'transform', e > 0.999 ? 'none' : `translate3d(0, ${((1 - e) * 70).toFixed(1)}%, 0) rotate(${(sg * (1 - e) * 9).toFixed(2)}deg) scale(${(0.75 + e * 0.25).toFixed(3)})`);
-          put(c, 'opacity', e.toFixed(3));
+      /* МАНИФЕСТ — у каждой фразы свой характер входа и ухода; текст не скроллится, а играет */
+      stTexts.forEach((el, gi) => {
+        const { top, h } = G(stGroups[gi], sy);
+        const x = -((top + h / 2 - vh / 2) / h);           // −1 … 0 (центр) … 1
+        const enter = clamp((x + 0.62) / 0.5);
+        const exit = clamp((x - 0.12) / 0.45);
+        if (enter <= 0 || exit >= 1) { put(el, 'visibility', 'hidden'); return; }
+        put(el, 'visibility', 'visible');
+        const chars = el._chars, n = chars.length, mid = (n - 1) / 2;
+        const v = gi % 4;
+        let wrap = `scale(${(1 + clamp(x + 0.12, -1, 0.3) * 0.06).toFixed(4)})`, wrapO = 1;
+        chars.forEach((c, i) => {
+          let t = 'none', o = 1;
+          if (v === 0) {               // из камеры: буквы летят на место от центра, огромные
+            const d = Math.abs(i - mid) / Math.max(1, n / 2);
+            const e = easeOut(clamp(enter * 1.7 - d * 0.7));
+            const q = easeIn(stagger(exit, i, n, 0.05));
+            if (q > 0) { t = `translate3d(0, ${(-q * 160).toFixed(1)}%, 0) rotate(${((c._r - 0.5) * q * 70).toFixed(1)}deg) scale(${(1 - q * 0.5).toFixed(3)})`; o = 1 - q; }
+            else if (e < 0.999) { t = `translate3d(${((i - mid) * (1 - e) * 55).toFixed(1)}%, 0, 0) scale(${(1 + (1 - e) * 2.6).toFixed(3)})`; o = e; }
+          } else if (v === 1) {        // строки въезжают с разных сторон, со скосом
+            const dir = c._l % 2 ? 1 : -1;
+            const e = easeOut(stagger(clamp(enter * 1.15 - c._l * 0.12), i, n, 0.012));
+            const q = easeIn(clamp(exit * 1.25 - c._l * 0.1));
+            if (q > 0) { t = `translate3d(${(-dir * q * 60).toFixed(2)}vw, 0, 0) skewX(${(dir * q * 18).toFixed(1)}deg)`; o = 1 - q; }
+            else if (e < 0.999) { t = `translate3d(${(dir * (1 - e) * 60).toFixed(2)}vw, 0, 0) skewX(${(-dir * (1 - e) * 24).toFixed(1)}deg)`; o = clamp(e * 1.4); }
+          } else if (v === 2) {        // волна переворотов, уход — падение под тяжестью
+            const e = easeOut(stagger(enter, i, n, 0.06));
+            const q = easeIn(clamp(exit * 1.6 - c._r * 0.6));
+            if (q > 0) { t = `translate3d(0, ${(q * 220).toFixed(1)}%, 0) rotate(${((c._r - 0.5) * q * 60).toFixed(1)}deg)`; o = 1 - q; }
+            else if (e < 0.999) { t = `perspective(600px) translate3d(0, ${((1 - e) * 45).toFixed(1)}%, 0) rotateX(${(-(1 - e) * 105).toFixed(1)}deg)`; o = clamp(e * 1.6); }
+          } else {                     // по словам, «спасибо» — вспышкой; уход — наезд сквозь экран
+            if (c.classList.contains('acc')) {
+              const ea = clamp(stagger(clamp((enter - 0.5) / 0.5), i % 8, 8, 0.12));
+              const e = easeOutBack(ea);
+              if (ea < 0.999) { t = `translate3d(0, ${((1 - ea) * 60).toFixed(1)}%, 0) scale(${(0.15 + e * 0.85).toFixed(3)})`; o = clamp(ea * 2); }
+            } else {
+              const e = easeOut(stagger(enter, c._w, el._words, 0.32));
+              if (e < 0.999) { t = `translate3d(0, ${((1 - e) * 70).toFixed(1)}%, 0) scale(${(0.86 + e * 0.14).toFixed(3)})`; o = e; }
+            }
+          }
+          put(c, 'transform', t);
+          put(c, 'opacity', o.toFixed(3));
         });
-        const ex = clamp((vh * 0.36 - bottom) / (vh * 0.36));
-        put(el, 'opacity', (1 - ex * 0.95).toFixed(3));
-        put(el, 'transform', `translate3d(0, ${(-ex * 40).toFixed(1)}px, 0)`);
+        if (v === 3 && exit > 0) { const q = easeIn(exit); wrap = `scale(${(1 + q * 2.4).toFixed(3)})`; wrapO = 1 - q; }
+        put(el, 'transform', wrap);
+        put(el, 'opacity', wrapO.toFixed(3));
       });
 
       /* Узор за каждой фразой: появляется маленьким, растёт «на зрителя» и растворяется */
@@ -939,17 +991,43 @@
         document.body.classList.toggle('ui-dark', dark);
       }
 
-      /* Заголовки секций — побуквенный подъём */
-      titles.forEach(({ el, chars }) => {
+      /* Заголовки секций — у каждого свой вход */
+      titles.forEach(({ el, chars }, ti) => {
         const { top, h } = G(el, sy);
         if (top > vh * 1.2 || top + h < -vh * 0.2) return;
-        const enter = clamp((vh * 1.0 - top) / (vh * 0.5));
-        const n = chars.length;
+        const enter = clamp((vh * 1.0 - top) / (vh * 0.55));
+        const n = chars.length, mid = (n - 1) / 2, v = ti % 3;
         chars.forEach((c, i) => {
-          const e = easeOut(stagger(enter, i, n, 0.04));
-          put(c, 'transform', e > 0.999 ? 'none' : `translate3d(0, ${((1 - e) * 55).toFixed(1)}%, 0) rotate(${((1 - e) * -12).toFixed(2)}deg)`);
-          put(c, 'opacity', e.toFixed(3));
+          let t = 'none', o = 1;
+          if (v === 0) {               // перевороты по оси X, как табло
+            const e = easeOut(stagger(enter, i, n, 0.05));
+            if (e < 0.999) { t = `perspective(500px) rotateX(${(-(1 - e) * 95).toFixed(1)}deg) translate3d(0, ${((1 - e) * 30).toFixed(1)}%, 0)`; o = clamp(e * 1.5); }
+          } else if (v === 1) {        // слова сходятся с краёв экрана
+            const dir = c._w % 2 ? 1 : -1;
+            const e = easeOut(clamp(enter * 1.2 - c._w * 0.08));
+            if (e < 0.999) { t = `translate3d(${(dir * (1 - e) * 45).toFixed(2)}vw, 0, 0) skewX(${(-dir * (1 - e) * 20).toFixed(1)}deg)`; o = clamp(e * 1.5); }
+          } else {                     // буквы разлетелись — собираются в центр
+            const d = Math.abs(i - mid) / Math.max(1, n / 2);
+            const e = easeOut(clamp(enter * 1.5 - (1 - d) * 0.5));
+            if (e < 0.999) { t = `translate3d(${((i - mid) * (1 - e) * 90).toFixed(1)}%, ${((c._r - 0.5) * (1 - e) * 160).toFixed(1)}%, 0) scale(${(1 + (1 - e) * 1.4).toFixed(3)})`; o = e; }
+          }
+          put(c, 'transform', t);
+          put(c, 'opacity', o.toFixed(3));
         });
+      });
+
+      /* Переходы между блоками — разные */
+      sections.forEach(({ el, type }) => {
+        const { top } = G(el, sy);
+        if (top > vh * 1.3 || top < -vh * 1.5) return;
+        const e = easeOut(clamp((vh - top) / (vh * 0.9)));
+        let t = 'none';
+        if (e < 0.999) {
+          if (type === 'lift') t = `translate3d(0, ${((1 - e) * 120).toFixed(1)}px, 0) skewY(${((1 - e) * 3.5).toFixed(2)}deg)`;
+          else if (type === 'card') t = `perspective(1400px) rotateX(${((1 - e) * 28).toFixed(2)}deg) scale(${(0.8 + e * 0.2).toFixed(4)})`;
+          else t = `perspective(1400px) rotateX(${((1 - e) * 16).toFixed(2)}deg) translate3d(0, ${((1 - e) * 60).toFixed(1)}px, 0)`;
+        }
+        put(el, 'transform', t);
       });
 
       /* Созвездие компаний — 3D-наклон «конвейера», выпрямляется при скролле */

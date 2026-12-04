@@ -2823,3 +2823,16 @@ body.ui-dark .rail-dot.is-active { background: var(--lime); }
   --ink: #061B14; --ink-2: #2C4A3E; --ink-3: #557265;
   --on-dark: #EEF6F2; --on-dark-2: rgba(238, 246, 242, 0.72);
 }
+
+/* v15 · Кинетика манифеста: фразы играют в липкой сцене */
+.st-stage { grid-area: 1 / 1; position: relative; z-index: 2; width: 100%; height: 100%; display: grid; place-items: center; pointer-events: none; }
+.st-stage .st-text { grid-area: 1 / 1; padding: 0 clamp(16px, 4vw, 48px); visibility: hidden; text-shadow: none; will-change: transform, opacity; }
+.st-staged .story__groups { padding: 0 0 8svh; }
+.st-staged .st-group { min-height: 0; height: 120svh; }
+.st-text, .big-title { text-shadow: none; }
+.big-title .wd { overflow: visible; }
+.map-scene { transform-origin: 50% 0; will-change: transform; }
+.rsvp-scene { transform-origin: 50% 0; }
+@media (max-width: 760px) { .st-staged .st-group { height: 105svh; } }
+.map-scene, .rsvp-scene { will-change: auto; transform: none; }
+.map-stage-full, .rsvp-scene__inner, #s-evening > .container { will-change: transform; transform-origin: 50% 0; }
