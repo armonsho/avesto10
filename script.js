@@ -735,6 +735,9 @@
     const heroTen = document.getElementById('hero-ten');
     const heroBar = document.getElementById('hero-bar');
     const heroShade = document.getElementById('hero-shade');
+    const runway = document.querySelector('.hero-runway');
+    let hxtEls = null;
+    window.__hxtBind = (els) => { hxtEls = els; dirty = true; kick(); };
     const heroMorph = document.getElementById('morph-stage');
     const girih = document.getElementById('hero-girih');
     const story = document.getElementById('s-story');
@@ -873,7 +876,7 @@
       if (reduce) { running = false; return; }
 
       /* HERO — «10» наезжает на зрителя, низ уходит, сверху опускается тень */
-      if (hero && sy < hero.offsetHeight * 1.6) {
+      if (hero && sy < hero.offsetHeight * 1.6 + (runway ? runway.offsetHeight : 0)) {
         const hp = clamp(sy / vh);
         if (heroTen) {
           put(heroTen, 'transform', `translate3d(0, ${(-hp * 4).toFixed(2)}vh, 0) scale(${(1 + hp * 0.42).toFixed(4)})`);
@@ -884,7 +887,24 @@
           put(heroBar, 'transform', `translate3d(0, ${(hp * 70).toFixed(1)}px, 0)`);
           put(heroBar, 'opacity', clamp(1 - hp * 1.7).toFixed(3));
         }
-        if (heroShade) put(heroShade, 'opacity', (touch ? Math.pow(hp, 2.2) * 0.85 : hp * 0.92).toFixed(3));
+        const runH = runway ? runway.offsetHeight : 0;
+        const hp2 = clamp((sy - runH) / vh);                       // «занавес» — только после взлётной полосы
+        if (heroShade) put(heroShade, 'opacity', (Math.pow(hp2, 1.6) * 0.9).toFixed(3));
+        /* обложка-хронометр: сначала читается, потом тексты уходят по очереди */
+        if (hxtEls) {
+          const p = runH ? clamp(sy / runH) : clamp(sy / vh);
+          const sm = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+          const qTop = sm(0.28, 0.62, p), qDial = sm(0.38, 0.8, p), qSt = sm(0.5, 0.98, p), qRing = sm(0.42, 1, p);
+          put(hxtEls.brand, 'transform', `translate3d(0, ${(-qTop * 70).toFixed(1)}px, 0)`); put(hxtEls.brand, 'opacity', (1 - qTop).toFixed(3));
+          put(hxtEls.meta, 'transform', `translate3d(${(qTop * 60).toFixed(1)}px, 0, 0)`); put(hxtEls.meta, 'opacity', (1 - qTop).toFixed(3));
+          put(hxtEls.rule, 'transform', `scaleY(${(1 - qTop).toFixed(3)})`);
+          hxtEls.date.forEach((c, i, a) => { const e = easeIn(clamp(qTop * 1.5 - i * 0.1)); put(c, 'transform', e ? `translate3d(0, ${(-e * 120).toFixed(1)}%, 0) rotate(${(e * (i % 2 ? 14 : -14)).toFixed(1)}deg)` : 'none'); put(c, 'opacity', (1 - e).toFixed(3)); });
+          hxtEls.cells.forEach((c, i) => { const e = easeIn(clamp(qDial * 1.45 - i * 0.15)); put(c, 'transform', e ? `translate3d(0, ${(-e * 90).toFixed(1)}px, 0) scale(${(1 - e * 0.12).toFixed(3)})` : 'none'); put(c, 'opacity', (1 - e).toFixed(3)); });
+          const L = hxtEls.st.length;
+          hxtEls.st.forEach((c, i) => { const e = easeIn(clamp(qSt * (1 + L * 0.035) - i * 0.035)); put(c, 'transform', e ? `translate3d(0, ${(-e * 140).toFixed(1)}%, 0) rotate(${((c._r - 0.5) * e * 40).toFixed(1)}deg)` : 'none'); put(c, 'opacity', (1 - e).toFixed(3)); });
+          put(hxtEls.stage, 'transform', `scale(${(1 + qRing * 0.35).toFixed(4)})`); put(hxtEls.stage, 'opacity', (1 - qRing * 0.6).toFixed(3));
+          if (hxtEls.lang) put(hxtEls.lang, 'opacity', (1 - sm(0.05, 0.3, p)).toFixed(3));
+        }
         if (girih && !touch) put(girih, 'transform', `translate(-50%, -50%) rotate(${(sy * 0.08).toFixed(2)}deg) scale(${(1 + hp * 0.5).toFixed(3)})`);
       }
 
@@ -1115,6 +1135,20 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
     const prevRefresh = window.__avestoMotionRefresh;
     window.__avestoMotionRefresh = () => { if (prevRefresh) prevRefresh(); lastSec = -1; };
+    // разбивка на буквы (обложка): «27.12» и «Десять лет созидания.»
+    const splitL = (el) => { if (!el) return []; const out = []; const walk = (n) => { for (const ch of Array.from(n.childNodes)) { if (ch.nodeType === 3) { const frag = document.createDocumentFragment(); for (const c of ch.textContent) { if (c === ' ') { frag.appendChild(document.createTextNode(' ')); continue; } const sp = document.createElement('span'); sp.className = 'hl'; sp.textContent = c; frag.appendChild(sp); out.push(sp); } n.replaceChild(frag, ch); } else if (ch.nodeType === 1 && !ch.classList.contains('hl')) walk(ch); } }; walk(el); return out; };
+    const bind = () => {
+      const st = splitL(grid.querySelector('.hxt-statement'));
+      st.forEach((c, i) => { c._r = Math.abs(Math.sin((i + 1) * 12.9898) * 43758.5453) % 1; c.style.setProperty('--i', i); });
+      const date = splitL(grid.querySelector('.hxt-date__num'));
+      date.forEach((c, i) => c.style.setProperty('--i', i));
+      if (window.__hxtBind) window.__hxtBind({ brand: grid.querySelector('.hxt-brand'), meta: grid.querySelector('.hxt-date__meta'), rule: grid.querySelector('.hxt-date__rule'), date, cells: Array.from(grid.querySelectorAll('.hxt-cell')), st, stage, lang: document.querySelector('.corner-lang') });
+    };
+    const langEl = document.querySelector('.corner-lang'); if (langEl) grid.appendChild(langEl);
+    bind();
+    requestAnimationFrame(() => document.documentElement.classList.add('hxt-in'));
+    const prevR2 = window.__avestoMotionRefresh;
+    window.__avestoMotionRefresh = () => { if (prevR2) prevR2(); bind(); };
     const atHero = () => document.body.classList.toggle('at-hero', window.scrollY < window.innerHeight * 0.6);
     window.addEventListener('scroll', atHero, { passive: true }); atHero();
     frame();

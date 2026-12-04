@@ -2955,3 +2955,95 @@ body.at-hero .corner-brand { opacity: 0; pointer-events: none; }
   .corner-lang .lang-btn { padding: 5px 8px; font-size: 10px; }
 }
 body.at-hero .chapter-rail { opacity: 0; pointer-events: none; } .chapter-rail { transition: opacity 0.4s ease; }
+
+/* v18 · обложка: крупнее дата и слоган; «взлётная полоса» перед занавесом; вход/уход текстов */
+.hero-runway { height: 55svh; pointer-events: none; background: transparent; }
+@media (max-width: 760px) { .hero-runway { height: 85svh; } }
+
+.hxt-date { gap: 28px; }
+.hxt-date__meta { font-size: 22px; gap: 6px; }
+.hxt-date__rule { height: 118px; transform-origin: 50% 0; }
+.hxt-date__num { font-size: 152px; }
+.hxt-statement { font-size: 118px; gap: 0; line-height: 0.88; }
+.hxt-bottom { bottom: 44px; }
+@media (min-width: 761px) and (max-width: 1300px), (min-width: 761px) and (max-height: 820px) {
+  .hxt-date__meta { font-size: clamp(14px, min(1.55vw, 2.45svh), 22px); }
+  .hxt-date__num { font-size: clamp(80px, min(10.5vw, 16.9svh), 152px); }
+  .hxt-date__rule { height: clamp(70px, min(8.2vw, 13svh), 118px); }
+  .hxt-statement { font-size: clamp(56px, min(8.2vw, 13.1svh), 118px); }
+}
+.hl { display: inline-block; will-change: transform, opacity; }
+.hxt-statement .hl { padding: 0 0.02em; margin: 0 -0.02em; }
+.hxt-date__num .hl { background: inherit; -webkit-background-clip: text; background-clip: text; }
+
+/* языки внутри обложки — внизу справа, уходят вместе с ней */
+.hxt-grid .corner-lang { position: absolute; top: auto; bottom: 48px; right: 56px; pointer-events: auto; z-index: 3; }
+
+/* вход при загрузке */
+@keyframes hxtRise { from { opacity: 0; transform: translate3d(0, 0.6em, 0) rotate(6deg); } to { opacity: 1; transform: none; } }
+@keyframes hxtFade { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: none; } }
+@keyframes hxtRing { from { opacity: 0; transform: scale(0.82); } to { opacity: 1; transform: none; } }
+.motion-on .hxt .hx-stage { animation: hxtRing 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.05s backwards; }
+.motion-on .hxt-brand { animation: hxtFade 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s backwards; }
+.motion-on .hxt-date__meta { animation: hxtFade 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards; }
+.motion-on .hxt-date__num .hl { animation: hxtRise 0.9s cubic-bezier(0.16, 1, 0.3, 1) calc(0.35s + var(--i) * 0.06s) backwards; }
+.motion-on .hxt-cell { animation: hxtFade 1s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.motion-on .hxt-cell:nth-child(1) { animation-delay: 0.45s; } .motion-on .hxt-cell:nth-child(2) { animation-delay: 0.55s; }
+.motion-on .hxt-cell:nth-child(3) { animation-delay: 0.65s; } .motion-on .hxt-cell:nth-child(4) { animation-delay: 0.75s; }
+.motion-on .hxt-statement .hl { animation: hxtRise 0.95s cubic-bezier(0.16, 1, 0.3, 1) calc(0.7s + var(--i) * 0.035s) backwards; }
+.motion-on .hxt-grid .corner-lang { animation: hxtFade 0.8s ease 1.2s backwards; }
+
+@media (max-width: 760px) {
+  .hxt-date { gap: 6px; }
+  .hxt-date__num { font-size: clamp(54px, 16.4vw, 66px); }
+  .hxt-date__meta { font-size: clamp(9.5px, 2.8vw, 11px); }
+  .hxt-statement { font-size: clamp(44px, 13.3vw, 54px); line-height: 0.88; }
+  .hxt-bottom { bottom: max(44px, env(safe-area-inset-bottom) + 24px); }
+  .hxt-dial { bottom: calc(max(44px, env(safe-area-inset-bottom) + 24px) + 150px); row-gap: 18px; }
+  .hxt-num { font-size: clamp(64px, 21vw, 84px); }
+  .hxt-grid .corner-lang { top: max(116px, env(safe-area-inset-top) + 106px); bottom: auto; right: 22px; }
+}
+
+/* v18b · точка в слогане; мобильные языки — под слоганом, ничего не перекрывают */
+.hxt-statement em .hl { background: linear-gradient(99deg, #D2FFF0 0%, #53D7A7 40%, #00C996 77%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (max-width: 760px) {
+  .hxt-bottom { bottom: max(56px, env(safe-area-inset-bottom) + 40px); }
+  .hxt-dial { bottom: calc(max(56px, env(safe-area-inset-bottom) + 40px) + 150px); }
+  .hxt-grid .corner-lang { top: auto; bottom: max(14px, env(safe-area-inset-bottom) + 4px); left: 22px; right: auto; padding: 3px; background: rgba(238, 246, 242, 0.08); }
+  .hxt-grid .corner-lang .lang-btn { padding: 4px 9px; font-size: 10px; }
+  .hero-runway { height: 70svh; }
+}
+
+/* v18c · «Вечер»: средний тон между тёмным и светлым, плавный вход и выход цвета, мягко «дышит» */
+.evening-scene { position: relative; isolation: isolate; background: #ECF2EF; overflow: hidden; }
+.evening-scene::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -10%; height: 120%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60% 22% at 82% 44%, rgba(16, 153, 90, 0.35) 0%, transparent 70%),
+    radial-gradient(55% 20% at 12% 36%, rgba(59, 227, 138, 0.28) 0%, transparent 70%),
+    linear-gradient(180deg, #ECF2EF 0%, #DCEFE4 10%, #A9E3C3 22%, #6FCF9B 34%, #4DB982 44%, #6FCF9B 54%, #B6E8CC 64%, #E2F1E8 74%, #ECF2EF 84%, #ECF2EF 100%);
+  animation: evBreath 14s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes evBreath { from { transform: translate3d(0, -3%, 0); } to { transform: translate3d(0, 3%, 0); } }
+.evening-scene .ed-stat__lbl { color: #123B2B; }
+.evening-scene .ed-stat--highlight .ed-stat__lbl { color: var(--on-dark-2); }
+.evening-scene .big-editorial-quote { color: #1E3A30; }
+.evening-scene .editorial-stats { border-top-color: rgba(6, 27, 20, 0.18); }
+.evening-scene .cta-pill--soft { background: rgba(255, 255, 255, 0.55); }
+.motion-reduced .evening-scene::before { animation: none; }
+
+/* v18d · без ровных линий: «Вечер» начинается тем же кремом, занавес манифеста приходит мягкой тенью-градиентом */
+.evening-scene::before {
+  background:
+    radial-gradient(60% 18% at 82% 46%, rgba(16, 153, 90, 0.32) 0%, transparent 70%),
+    radial-gradient(55% 16% at 12% 40%, rgba(59, 227, 138, 0.24) 0%, transparent 70%),
+    linear-gradient(180deg, #ECF2EF 0%, #ECF2EF 14%, #D6EEE1 20%, #A9E3C3 28%, #6FCF9B 36%, #4DB982 45%, #6FCF9B 54%, #B6E8CC 63%, #E2F1E8 71%, #ECF2EF 78%, #ECF2EF 100%);
+}
+.story { overflow-x: clip; overflow-y: visible; border-radius: 0; background: linear-gradient(180deg, #072018 0%, #051510 18%, #040D0A 50%, #051510 82%, #062019 100%); }
+.story::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -45svh; height: 45svh; pointer-events: none;
+  background: linear-gradient(180deg, rgba(7, 32, 24, 0) 0%, rgba(7, 32, 24, 0.35) 40%, rgba(7, 32, 24, 0.8) 75%, #072018 100%);
+}
+.story__pin { overflow: hidden; }
+.hxt-date__num .hl { margin: 0 -0.018em; }
