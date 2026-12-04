@@ -391,25 +391,6 @@
       }
     });
 
-    // Wrap words inside .big-title for staggered kinetic reveal animation
-    document.querySelectorAll('.big-title').forEach((titleEl) => {
-      const html = titleEl.innerHTML;
-      const lines = html.split(/<br\s*\/?>/i);
-      let idx = 0;
-      titleEl.innerHTML = lines
-        .map((line) =>
-          line
-            .trim()
-            .split(/\s+/)
-            .map((word) => {
-              const d = (idx++ * 0.08).toFixed(2);
-              return `<span class="kw-wrap"><span class="kw-word" style="--wd:${d}s">${word}</span></span>`;
-            })
-            .join(' ')
-        )
-        .join('<br />');
-    });
-
     if (!initialGuest && !nameInput.value.trim()) {
       heroGuestEl.textContent = currentLang === 'tj' ? 'Меҳмони арҷманд' : currentLang === 'en' ? 'Honored Guest' : 'Почётный гость';
     }
@@ -620,11 +601,11 @@
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
     c.setAttribute('cx', t.x); c.setAttribute('cy', t.y); c.setAttribute('r', isYou ? '23' : '20');
-    c.setAttribute('fill', isYou ? '#8364FF' : t.vip ? '#12B85B' : '#D4E6DC');
+    c.setAttribute('fill', isYou ? '#B9E85A' : t.vip ? '#1C8C45' : '#DCE5C9');
     g.appendChild(c);
     const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
     txt.setAttribute('x', t.x); txt.setAttribute('y', t.y + 4); txt.setAttribute('text-anchor', 'middle');
-    txt.setAttribute('fill', isYou || t.vip ? '#FFFFFF' : '#0C1B15');
+    txt.setAttribute('fill', isYou ? '#04231A' : t.vip ? '#FFFFFF' : '#082418');
     txt.setAttribute('font-family', "'Manrope', sans-serif"); txt.setAttribute('font-size', '12'); txt.setAttribute('font-weight', '800');
     txt.textContent = t.id;
     g.appendChild(txt);
@@ -767,30 +748,29 @@
     let titles = [];
 
     /* --- пословная разбивка с маской (поддерживает <em> и <br>) --- */
-    function splitWords(el) {
+    /* --- побуквенная разбивка: слово не рвётся (nowrap), буквы без масок — ничего не обрезается --- */
+    function splitChars(el) {
+      if (!el._src) el._src = el.innerHTML;
       const lines = el.innerHTML.split(/<br\s*\/?>/i);
       let inEm = false;
       el.innerHTML = lines.map((line) => {
-        const tokens = line.trim().split(/\s+/).filter(Boolean);
-        const words = tokens.map((tok) => {
-          const opens = /<em>/i.test(tok);
-          const closes = /<\/em>/i.test(tok);
+        const tokens = line.replace(/<\/?span[^>]*>/gi, '').trim().split(/\s+/).filter(Boolean);
+        return tokens.map((tok) => {
+          const opens = /<em>/i.test(tok), closes = /<\/em>/i.test(tok);
           const clean = tok.replace(/<\/?em>/gi, '');
-          const em = inEm || opens;
+          const acc = inEm || opens;
           if (opens && !closes) inEm = true;
           if (closes) inEm = false;
-          const inner = em ? `<em>${clean}</em>` : clean;
-          return `<span class="sp-w"><span class="sp-i">${inner}</span></span>`;
-        });
-        return `<span class="sp-line">${words.join(' ')}</span>`;
-      }).join('');
-      el._words = Array.from(el.querySelectorAll('.sp-i'));
+          return `<span class="wd">${Array.from(clean).map((c) => `<span class="ch${acc ? ' acc' : ''}">${c}</span>`).join('')}</span>`;
+        }).join(' ');
+      }).join('<br />');
+      el._chars = Array.from(el.querySelectorAll('.ch'));
     }
 
     function refresh() {
       splitEls = Array.from(document.querySelectorAll('[data-split]'));
-      splitEls.forEach(splitWords);
-      titles = Array.from(document.querySelectorAll('.big-title')).map((t) => ({ el: t, words: Array.from(t.querySelectorAll('.kw-word')) }));
+      splitEls.forEach(splitChars);
+      titles = Array.from(document.querySelectorAll('.big-title')).map((t) => { splitChars(t); return { el: t, chars: t._chars }; });
       mirrorGuest();
       measure();
       dirty = true;
@@ -876,11 +856,13 @@
         const { top, h } = G(el, sy);
         const bottom = top + h;
         if (bottom < -vh * 0.2 || top > vh * 1.2) return;
-        const enter = easeOut(clamp((vh * 0.96 - top) / (vh * 0.55)));
-        const n = el._words.length;
-        el._words.forEach((w, i) => {
-          const e = easeOut(stagger(enter, i, n, 0.16));
-          put(w, 'transform', `translate3d(0, ${((1 - e) * 118).toFixed(1)}%, 0) rotate(${((1 - e) * 8).toFixed(2)}deg)`);
+        const enter = clamp((vh * 0.98 - top) / (vh * 0.6));
+        const n = el._chars.length;
+        el._chars.forEach((c, i) => {
+          const e = easeOut(stagger(enter, i, n, 0.05));
+          const sg = i % 2 ? 1 : -1;
+          put(c, 'transform', e > 0.999 ? 'none' : `translate3d(0, ${((1 - e) * 70).toFixed(1)}%, 0) rotate(${(sg * (1 - e) * 9).toFixed(2)}deg) scale(${(0.75 + e * 0.25).toFixed(3)})`);
+          put(c, 'opacity', e.toFixed(3));
         });
         const ex = clamp((vh * 0.36 - bottom) / (vh * 0.36));
         put(el, 'opacity', (1 - ex * 0.95).toFixed(3));
@@ -892,7 +874,7 @@
         const { top, h } = G(story, sy);
         const sp = clamp(-top / Math.max(1, h - vh));
         const fadeIn = clamp((vh * 0.7 - top) / (vh * 0.7));
-        const fadeOut = clamp((top + h) / (vh * 0.9));
+        const fadeOut = clamp((top + h - vh) / (vh * 0.6));
         const pulse = 0.5 + 0.5 * Math.sin(sp * Math.PI * 7);
         put(storyEmblem, 'transform', `rotate(${(sy * 0.06).toFixed(2)}deg) scale(${(0.72 + sp * 0.55 + pulse * 0.05).toFixed(3)})`);
         put(storyEmblem, 'opacity', (fadeIn * fadeOut * 0.55).toFixed(3));
@@ -933,19 +915,20 @@
       if (story) {
         const st = G(story, sy);
         const dt = dateSec ? G(dateSec, sy) : null;
-        const dark = st.top < 60 && fillC < 0.55 && (dt ? dt.top + dt.h > 60 : true);
+        const dark = sy < vh * 0.25 || (st.top < 60 && fillC < 0.55 && (dt ? dt.top + dt.h > 60 : true));
         document.body.classList.toggle('ui-dark', dark);
       }
 
-      /* Заголовки секций — пословный подъём из-под маски */
-      titles.forEach(({ el, words }) => {
+      /* Заголовки секций — побуквенный подъём */
+      titles.forEach(({ el, chars }) => {
         const { top, h } = G(el, sy);
         if (top > vh * 1.2 || top + h < -vh * 0.2) return;
-        const enter = easeOut(clamp((vh * 0.98 - top) / (vh * 0.42)));
-        const n = words.length;
-        words.forEach((w, i) => {
-          const e = easeOut(stagger(enter, i, n, 0.14));
-          put(w, 'transform', `translate3d(0, ${((1 - e) * 112).toFixed(1)}%, 0) rotate(${((1 - e) * 5).toFixed(2)}deg)`);
+        const enter = clamp((vh * 1.0 - top) / (vh * 0.5));
+        const n = chars.length;
+        chars.forEach((c, i) => {
+          const e = easeOut(stagger(enter, i, n, 0.04));
+          put(c, 'transform', e > 0.999 ? 'none' : `translate3d(0, ${((1 - e) * 55).toFixed(1)}%, 0) rotate(${((1 - e) * -12).toFixed(2)}deg)`);
+          put(c, 'opacity', e.toFixed(3));
         });
       });
 

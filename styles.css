@@ -2213,3 +2213,379 @@ body.ui-dark .progress-line { background: linear-gradient(90deg, #B5FF4D, #4FE3F
 /* бегущая лента — только движение, без перелива цвета */
 .national-ribbon__track { animation: ribbonGlide 18s linear infinite; }
 .is-touch .national-ribbon__track { animation-duration: 28s; }
+
+/* ==========================================================================
+   v9 · ЗЕЛЁНЫЙ РАССВЕТ
+   Палитра: лесной #04231A · изумруд #1C8C45 · лист #3DB45E · лайм #B9E85A · крем #F4F5E6
+   Контраст: на светлом — тёмно-лесной текст + изумрудные акценты (лайм только фоном);
+             на тёмном — кремовый текст + лаймовые акценты.
+   ========================================================================== */
+:root {
+  --forest: #04231A;
+  --forest-2: #0A3A28;
+  --emerald: #1C8C45;
+  --emerald-ink: #137A39;
+  --leaf: #3DB45E;
+  --lime: #B9E85A;
+  --lime-hi: #D6F27A;
+  --cream: #F4F5E6;
+  --cream-2: #E7ECD2;
+  --bg: #F4F5E6;
+  --ink: #082418;
+  --ink-2: #33503F;
+  --ink-3: #587063;
+  --on-dark: #F4F5E6;
+  --on-dark-2: rgba(244, 245, 230, 0.76);
+  --grad-iridescent: linear-gradient(120deg, #137A39 0%, #1C8C45 45%, #3DB45E 100%);
+}
+html, body { background: var(--cream); color: var(--ink); }
+::selection { background: var(--lime); color: var(--forest); }
+
+/* ---------- HERO: от лесной ночи к лаймовому рассвету ---------- */
+.hero { background: var(--cream); }
+.hero__aurora {
+  background:
+    radial-gradient(70% 42% at 50% -6%, #021710 0%, rgba(2, 23, 16, 0) 100%),
+    radial-gradient(38% 30% at 0% 52%, rgba(70, 190, 100, 0.75) 0%, rgba(70, 190, 100, 0) 100%),
+    radial-gradient(38% 30% at 100% 52%, rgba(70, 190, 100, 0.75) 0%, rgba(70, 190, 100, 0) 100%),
+    linear-gradient(180deg,
+      #04231A 0%, #062E20 18%, #0F5A31 34%, #23893F 47%,
+      #6DC94A 60%, #B9E85A 71%, #DCEF96 82%, #EEF2CF 91%, #F4F5E6 100%);
+}
+.hero__girih { display: none; }
+.hero__shade { background: var(--forest); }
+
+/* верх (на тёмном) — кремовый */
+.hero .ht-d { color: var(--cream); text-shadow: 0 24px 60px rgba(2, 23, 16, 0.35); }
+.hero .wm-word, .hero .morph-logo-words strong, .hero .morph-ten-words strong { color: var(--cream); }
+.hero .hero-ten__years, .hero .morph-logo-words span, .hero .morph-ten-words span { color: rgba(244, 245, 230, 0.78); }
+.hero .morph-ten-big { color: var(--lime); }
+
+/* низ (на светлом) — тёмно-лесной */
+.hero .hero-bar { border-top-color: rgba(8, 36, 24, 0.16); }
+.hero .date-day { color: var(--forest); }
+.hero .date-month, .hero .hero__subline strong { color: var(--ink); }
+.hero .date-meta, .hero .hero__subline { color: var(--ink-2); }
+.hero .date-right { border-left-color: var(--emerald); }
+.hero .hero__cd { color: var(--lime-hi); background: var(--forest); }
+.hero .cta-pill--primary { background: var(--forest); color: var(--cream); box-shadow: 0 14px 30px -12px rgba(2, 23, 16, 0.55); }
+.hero .cta-pill--ghost { background: transparent; color: var(--forest); border: 1.5px solid var(--forest); }
+
+/* кремовый «пик», переходящий в следующую сцену */
+.hero__peak {
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: min(520px, 70vw);
+  height: clamp(70px, 15vh, 150px);
+  transform: translateX(-50%);
+  z-index: 1;
+  pointer-events: none;
+  color: var(--cream);
+}
+.hero__peak svg { display: block; width: 100%; height: 100%; }
+.hero__inner { position: relative; z-index: 2; }
+
+/* ---------- МАНИФЕСТ: лесная ночь ---------- */
+.story {
+  background:
+    radial-gradient(60% 40% at 50% 0%, rgba(61, 180, 94, 0.18), transparent 70%),
+    radial-gradient(50% 30% at 50% 100%, rgba(185, 232, 90, 0.12), transparent 70%),
+    var(--forest);
+  color: var(--on-dark);
+}
+.st-text { color: var(--on-dark); }
+.st-text em,
+.dr__day em {
+  background: linear-gradient(100deg, #E2F59A 0%, #B9E85A 50%, #7ED45A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.story__glow { background: radial-gradient(circle, rgba(185, 232, 90, 0.32) 0%, rgba(61, 180, 94, 0.16) 38%, transparent 70%); }
+
+/* ---------- SAVE THE DATE: круг лаймового рассвета ---------- */
+.date-reveal { background: var(--forest); }
+.dr__fill {
+  background:
+    radial-gradient(60% 40% at 50% 30%, rgba(214, 242, 122, 0.9) 0%, rgba(214, 242, 122, 0) 100%),
+    linear-gradient(180deg, #B9E85A 0%, #CDEE7C 22%, #E0F1A9 52%, #EEF2CF 78%, #F4F5E6 100%);
+}
+.dr__content { color: var(--ink); }
+.dr__kicker { color: var(--forest); border-color: var(--forest); background: transparent; }
+.dr__day, .dr-d { color: var(--forest); }
+.dr__month { color: var(--forest); }
+.dr__meta { color: var(--ink-2); }
+.dr__cd > div { background: rgba(255, 255, 255, 0.62); border-color: rgba(8, 36, 24, 0.1); }
+.dr__cd strong { color: var(--forest); }
+.dr__cd small { color: var(--ink-3); }
+.dr__guest { color: var(--ink-2); }
+.dr__guest strong { color: var(--emerald-ink); }
+
+/* ---------- Общие подписи и заголовки на светлом ---------- */
+.kicker {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--emerald-ink);
+  animation: none;
+}
+.kw-word {
+  background: linear-gradient(110deg, #082418 0%, #082418 38%, #1C8C45 50%, #6CC24A 57%, #082418 70%, #082418 100%);
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.big-sub, .big-editorial-quote { color: var(--ink-2); }
+
+/* ---------- ВЕЧЕР: кремовый ---------- */
+.evening-scene {
+  background:
+    radial-gradient(40% 30% at 90% 10%, rgba(185, 232, 90, 0.22), transparent 70%),
+    radial-gradient(40% 30% at 6% 70%, rgba(61, 180, 94, 0.10), transparent 70%),
+    var(--cream);
+}
+.ed-stat__lbl { color: var(--ink-3); }
+.ed-stat__val { color: var(--ink); }
+.ed-stat--highlight {
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: var(--forest);
+}
+.ed-stat--highlight .ed-stat__lbl { color: var(--on-dark-2); }
+.ed-stat--highlight .ed-stat__val {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--lime);
+  animation: none;
+}
+.editorial-stats { border-top-color: rgba(8, 36, 24, 0.12); }
+.cta-pill--dark, .cta-pill--primary { background: var(--forest); color: var(--cream); }
+.cta-pill--soft { background: var(--cream-2); color: var(--ink); }
+.ag-row { border-bottom-color: rgba(8, 36, 24, 0.1); }
+.ag-row::after { background: linear-gradient(90deg, rgba(28, 140, 69, 0.45), rgba(8, 36, 24, 0.06)); }
+.ag-row__time {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  color: var(--emerald-ink);
+}
+.ag-row__title { color: var(--ink); }
+.ag-row__desc { color: var(--ink-3); }
+.ag-row:hover, .ag-row.is-pulse { background: rgba(185, 232, 90, 0.22); }
+
+/* лента — лесная полоса с лаймом */
+.national-ribbon { background: var(--forest); }
+.national-ribbon__track { background: none; color: var(--lime); -webkit-text-fill-color: currentColor; opacity: 0.9; }
+
+/* ---------- КАРТА ---------- */
+.map-scene {
+  background:
+    radial-gradient(40% 40% at 8% 30%, rgba(185, 232, 90, 0.2), transparent 70%),
+    radial-gradient(40% 40% at 92% 70%, rgba(61, 180, 94, 0.12), transparent 70%),
+    linear-gradient(180deg, var(--cream) 0%, #EEF1DC 100%);
+}
+.reg-rect { background: var(--cream-2); color: var(--ink-2); }
+.reg-rect:hover, .reg-rect.is-active { background: var(--forest); color: var(--lime-hi); box-shadow: 0 14px 28px -12px rgba(2, 23, 16, 0.5); }
+.tj-region { stroke: #F4F5E6; }
+.pin-dot { fill: var(--cream); stroke: var(--emerald); }
+.pin-wave { fill: rgba(28, 140, 69, 0.22); }
+.tj-pin.is-active .pin-dot { fill: var(--forest); stroke: var(--lime); }
+.tj-pin.is-active .pin-wave { fill: rgba(185, 232, 90, 0.5); }
+.map-popover { background: #FFFFFF; border: 1px solid rgba(8, 36, 24, 0.08); box-shadow: 0 30px 60px -24px rgba(2, 23, 16, 0.35); }
+.map-popover__eyebrow { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--emerald-ink); }
+.map-popover__title, .rs-item strong { color: var(--ink); }
+.rs-item span { color: var(--ink-3); }
+.float-co { color: rgba(8, 36, 24, 0.3); }
+.float-co--accent { color: rgba(19, 122, 57, 0.6); }
+.float-co--violet { color: rgba(8, 36, 24, 0.5); }
+.float-co.is-spotlight, .float-co:hover { color: var(--emerald-ink); text-shadow: none; }
+
+/* ---------- RSVP: рассвет наоборот — к лесной ночи ---------- */
+.rsvp-scene { color: var(--ink); }
+.rsvp-scene::before { background: linear-gradient(180deg, var(--cream) 0%, rgba(244, 245, 230, 0) 100%); }
+.rsvp-scene__aurora {
+  background: linear-gradient(180deg,
+    #F4F5E6 0%, #E6F1B4 16%, #C9EC6E 30%, #8FD957 44%, #3DA552 58%, #145F33 72%, #062E20 86%, #04231A 100%);
+  animation: none;
+}
+.rsvp-scene .kicker--white { color: var(--emerald-ink); }
+.rsvp-scene .big-title--white { color: var(--ink); }
+.rsvp-scene .big-title--white .kw-word {
+  background: linear-gradient(110deg, #082418 0%, #082418 38%, #1C8C45 50%, #082418 64%, #082418 100%);
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.rsvp-lead { color: var(--ink-2); }
+.rsvp-inputs input { background: rgba(255, 255, 255, 0.92); color: var(--ink); }
+.rsvp-inputs input::placeholder { color: var(--ink-3); }
+.r-pill { background: rgba(255, 255, 255, 0.55); color: var(--ink); }
+.r-pill.is-selected { background: var(--forest); color: var(--lime-hi); box-shadow: 0 12px 26px -10px rgba(2, 23, 16, 0.6); }
+.rsvp-scene .cta-pill--white { background: var(--forest); color: var(--cream); box-shadow: 0 14px 30px -12px rgba(2, 23, 16, 0.6); }
+.form-error { color: #8A1C1C; }
+.story-finale__title { color: var(--on-dark); }
+.sf-word--glow {
+  background: linear-gradient(90deg, #F4F5E6 0%, #D6F27A 45%, #9FE070 70%, #F4F5E6 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.sf-dot { color: var(--lime); }
+.story-finale__meta { color: var(--on-dark-2); }
+.story-finale__meta a { color: var(--lime-hi); }
+
+/* VIP-билет и схема зала */
+.wallet-pass { background: var(--forest); }
+.wallet-pass__holo {
+  background:
+    radial-gradient(circle at 18% 10%, rgba(185, 232, 90, 0.3), transparent 48%),
+    radial-gradient(circle at 86% 85%, rgba(61, 180, 94, 0.35), transparent 48%);
+}
+.lg-dot--you { background: var(--lime); }
+.lg-dot--vip { background: var(--emerald); }
+
+/* угловые элементы на тёмных сценах */
+body.ui-dark .corner-brand__label { background: rgba(244, 245, 230, 0.12); color: var(--cream); }
+body.ui-dark .corner-lang { background: rgba(244, 245, 230, 0.12); }
+body.ui-dark .lang-btn { color: var(--on-dark-2); }
+body.ui-dark .lang-btn.is-active { background: var(--lime); color: var(--forest); }
+body.ui-dark .rail-dot { background: rgba(244, 245, 230, 0.3); }
+body.ui-dark .rail-dot.is-active { background: var(--lime); }
+.progress-line { background: linear-gradient(90deg, var(--emerald), var(--lime)); }
+.rail-dot.is-active { background: var(--emerald); }
+
+@media (max-width: 760px) {
+  .hero__peak { width: 72vw; height: 64px; }
+}
+.ed-stat__val { white-space: nowrap; }
+.hero__aurora {
+  background:
+    radial-gradient(70% 42% at 50% -6%, #021710 0%, rgba(2, 23, 16, 0) 100%),
+    radial-gradient(38% 30% at 0% 52%, rgba(70, 190, 100, 0.75) 0%, rgba(70, 190, 100, 0) 100%),
+    radial-gradient(38% 30% at 100% 52%, rgba(70, 190, 100, 0.75) 0%, rgba(70, 190, 100, 0) 100%),
+    linear-gradient(180deg,
+      #04231A 0%, #062E20 18%, #0F5A31 34%, #23893F 47%,
+      #6DC94A 60%, #B0E356 72%, #CFEA80 84%, #E0EEAA 100%);
+}
+.hero .ht-d { text-shadow: none; }
+.hero .wm-word { color: var(--forest); }
+.hero .hero-ten__years { color: rgba(4, 35, 26, 0.72); }
+
+/* ==========================================================================
+   v10 · БЕЗ ТЕНЕЙ · ГРАДИЕНТ В БУКВАХ · ПЛАВНЫЕ ПЕРЕХОДЫ · ПОБУКВЕННАЯ АНИМАЦИЯ
+   ========================================================================== */
+*, *::before, *::after { text-shadow: none !important; box-shadow: none !important; }
+.hero-logo-mark, .corner-emblem, .tj-region, .map-svg *, .kinetic-reveal, .kinetic-reveal.is-visible { filter: none !important; }
+
+/* буквы: обычный поток, слово не переносится по частям, глифы не обрезаются */
+.wd { display: inline-block; white-space: nowrap; }
+.ch {
+  display: inline-block;
+  letter-spacing: 0;
+  padding: 0 0.05em;
+  margin: 0 -0.07em;            /* = трекинг −0.04em, но с полным полем под глиф */
+  transform-origin: 50% 85%;
+}
+.motion-on .ch { opacity: 0; }
+.big-title, .st-text { letter-spacing: 0; }
+
+/* градиент внутри самих букв — вертикальный, одинаковый у каждой буквы, поэтому без «разломов» */
+.big-title .ch {
+  background: linear-gradient(180deg, #0B3322 0%, #082418 55%, #0F4A2B 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.st-text .ch {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F4F5E6 50%, #DCE8C4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.st-text .ch.acc {
+  background: linear-gradient(180deg, #F1FBC4 0%, #C9EE6A 45%, #7FD35A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.rsvp-scene .big-title .ch {
+  background: linear-gradient(180deg, #0B3322 0%, #082418 60%, #0F4A2B 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* первый экран: «10» — крем → светлый лайм, «ЛЕТ» и дата — лес → изумруд */
+.ht-mask { padding: 0.05em 0.1em 0.03em; margin: 0 -0.12em; }
+.hero .ht-d {
+  padding: 0 0.03em;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F4F5E6 45%, #DDF29A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero .wm-word {
+  background: linear-gradient(180deg, #0F5A31 0%, #04231A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-right: 0.06em;
+}
+.hero .date-day {
+  background: linear-gradient(180deg, #0F5A31 0%, #04231A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-right: 0.06em;
+}
+.morph-ten-big { padding-right: 0.1em; }
+.dr-mask { padding: 0.05em 0.1em 0.03em; margin: 0 -0.12em; }
+.dr-d {
+  padding: 0 0.03em;
+  background: linear-gradient(180deg, #1C8C45 0%, #0A3A28 55%, #04231A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ed-stat--highlight .ed-stat__val {
+  background: linear-gradient(180deg, #E8F8A6 0%, #B9E85A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-right: 0.05em;
+}
+.dr__cd strong {
+  background: linear-gradient(180deg, #1C8C45 0%, #04231A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* плавные переходы между сценами */
+.story {
+  border-radius: 0;
+  margin-top: 0;
+  border-top: 0;
+  background:
+    radial-gradient(60% 30% at 50% 30%, rgba(61, 180, 94, 0.16), transparent 70%),
+    linear-gradient(180deg, rgba(4, 35, 26, 0) 0, rgba(4, 35, 26, 0.65) 22svh, #04231A 48svh, #04231A 100%);
+}
+.story__groups { padding-top: 46svh; }
+.national-ribbon { background: var(--cream); border: 0; }
+.national-ribbon__track { color: var(--emerald); opacity: 0.55; }
+.map-scene { background:
+    radial-gradient(40% 30% at 8% 30%, rgba(185, 232, 90, 0.18), transparent 70%),
+    radial-gradient(40% 30% at 92% 70%, rgba(61, 180, 94, 0.10), transparent 70%),
+    var(--cream); }
+.evening-scene { background:
+    radial-gradient(50% 40% at 92% 4%, rgba(185, 232, 90, 0.16), transparent 75%),
+    var(--cream); }
+.rsvp-scene::before { height: 260px; }
+.hero__peak { display: none; }
+/* круг даты: градиент рассчитан на видимую часть круга — низ экрана уже кремовый, стык с «Вечером» без шва */
+.dr__fill {
+  background: linear-gradient(180deg,
+    #B9E85A 0%, #B9E85A 9%, #C8EC72 17%, #DAF09A 27%, #E9F2C2 36%, #F2F4DD 42%, #F4F5E6 46%, #F4F5E6 100%);
+}
