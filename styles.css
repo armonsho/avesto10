@@ -2614,3 +2614,77 @@ body.ui-dark .rail-dot.is-active { background: var(--lime); }
 .is-touch .hero__girih { width: 175vmax; height: 175vmax; }
 .hero__girih g, .hero__girih svg * { stroke: rgba(244, 245, 230, 0.5) !important; stroke-width: 2px; }
 .hero__girih .girih-inner * { stroke: rgba(214, 242, 122, 0.6) !important; }
+
+/* ==========================================================================
+   v11 · ПЕРВЫЙ ЭКРАН: логотип, дата, часы-дуга (минуты + секунды) и дни
+   ========================================================================== */
+.hero-legacy { display: none !important; }
+.hero__girih { display: none !important; }
+.hero__aurora {
+  background:
+    radial-gradient(40% 30% at 0% 62%, rgba(70, 190, 100, 0.55) 0%, rgba(70, 190, 100, 0) 100%),
+    radial-gradient(40% 30% at 100% 62%, rgba(70, 190, 100, 0.55) 0%, rgba(70, 190, 100, 0) 100%),
+    linear-gradient(180deg,
+      #04231A 0%, #052A1D 16%, #0A4127 32%, #145F33 46%, #23893F 58%, #3DA552 68%,
+      #79CC4E 79%, #B5E355 89%, #DCEF7A 100%);
+}
+.hx { position: relative; z-index: 2; height: 100svh; min-height: 620px; }
+.hx-copy { position: absolute; z-index: 3; left: 6%; top: 50%; transform: translateY(-50%); }
+.hx-logo { display: flex; align-items: center; gap: 16px; margin-bottom: clamp(18px, 3.2vh, 34px); }
+.hx-logo svg { width: clamp(46px, 4.4vw, 66px); height: auto; flex: none; }
+.hx-logo__words { display: flex; flex-direction: column; }
+.hx-logo__words strong { font-size: clamp(20px, 2.1vw, 34px); font-weight: 900; letter-spacing: 0.02em; line-height: 1; color: var(--cream); }
+.hx-logo__words span { margin-top: 6px; font-size: clamp(10px, 0.9vw, 13px); font-weight: 700; letter-spacing: 0.12em; color: rgba(244, 245, 230, 0.7); }
+.hx-date { margin: 0; display: inline-flex; flex-direction: column; font-weight: 900; line-height: 0.82; letter-spacing: -0.04em; }
+.hx-d, .hx-m {
+  display: block;
+  width: max-content;
+  padding-right: 0.03em;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F4F5E6 45%, #DDF29A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hx-d { font-size: clamp(120px, 15vw, 280px); margin-left: -0.04em; }
+.hx-m { font-size: clamp(52px, 6.6vw, 124px); margin-top: 0.06em; }
+.hx-meta { margin: clamp(14px, 2.4vh, 26px) 0 0; font-size: clamp(14px, 1.25vw, 20px); font-weight: 600; color: rgba(244, 245, 230, 0.86); }
+.hx-meta b { color: var(--cream); font-weight: 800; }
+
+.hx-stage { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.hx-ring { position: absolute; left: 0; top: 0; border-radius: 50%; border: 1px solid rgba(244, 245, 230, 0.28); }
+.hx-dot { position: absolute; left: 0; top: 0; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: rgba(244, 245, 230, 0.35); }
+.hx-pin { position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--cream); }
+.hx-num {
+  position: absolute; left: 0; top: 0; line-height: 1; white-space: nowrap;
+  font-family: 'JetBrains Mono', ui-monospace, monospace; font-feature-settings: 'zero' 1; font-weight: 800;
+  color: rgba(244, 245, 230, 0.22);
+}
+.hx-num.is-mid { color: var(--cream); letter-spacing: -0.03em; }
+.hx-unit {
+  position: absolute; left: 0; top: 0;
+  font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 700; font-size: clamp(11px, 0.95vw, 14px);
+  letter-spacing: 0.2em; text-transform: uppercase; color: rgba(244, 245, 230, 0.66);
+}
+/* дни — тот же размер, другой акцент (лаймовый градиент) */
+.hx-days { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: flex-end; }
+.hx-days__n {
+  font-family: 'JetBrains Mono', ui-monospace, monospace; font-feature-settings: 'zero' 1; font-weight: 800;
+  font-size: 1em; line-height: 1; letter-spacing: -0.03em; padding-right: 0.02em;
+  background: linear-gradient(180deg, #F1FBC4 0%, #D6F27A 50%, #A6E04F 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hx-days__l {
+  margin-top: 0.2em; font-size: clamp(11px, 0.95vw, 14px); font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+  color: #D6F27A; white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .hx { height: auto; min-height: 100svh; padding: 86px 0 0; }
+  .hx-copy { position: relative; left: auto; top: auto; transform: none; padding: 0 22px; }
+  .hx-m { font-size: 15vw; }
+  .hx { padding-top: 76px; }
+  .hx-logo { margin-bottom: 14px; }
+  .hx-stage { position: relative; inset: auto; height: 92vw; margin-top: 2vw; }
+  .hx-days__l { font-size: 8.5px; letter-spacing: 0.1em; }
+  .hx-unit { font-size: 9px; }
+}

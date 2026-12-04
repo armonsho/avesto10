@@ -125,6 +125,7 @@
      ------------------------------------------------------------------------ */
   const I18N = {
     ru: {
+      'hx.month': 'декабря', 'hx.min': 'мин', 'hx.sec': 'сек', 'hx.left': 'до вечера',
       'st.1': '<em>10</em> лет<br />созидания',
       'st.2': '<em>22</em> компании.<br /><em>4</em> региона.<br />Одна страна.',
       'st.3': 'Заводы, дороги<br />и города',
@@ -156,6 +157,7 @@
       'm.title': 'Схема рассадки', 'm.you': 'Ваш стол', 'm.other': 'Другие столы'
     },
     tj: {
+      'hx.month': 'декабр', 'hx.min': 'дақ', 'hx.sec': 'сон', 'hx.left': 'то шом',
       'st.1': '<em>10</em> соли<br />созандагӣ',
       'st.2': '<em>22</em> ширкат.<br /><em>4</em> минтақа.<br />Як кишвар.',
       'st.3': 'Корхонаҳо, роҳҳо<br />ва шаҳрҳо',
@@ -187,6 +189,7 @@
       'm.title': 'Нақшаи мизҳо', 'm.you': 'Мизи шумо', 'm.other': 'Дигар мизҳо'
     },
     en: {
+      'hx.month': 'December', 'hx.min': 'min', 'hx.sec': 'sec', 'hx.left': 'to the evening',
       'st.1': '<em>10</em> years<br />of building',
       'st.2': '<em>22</em> companies.<br /><em>4</em> regions.<br />One country.',
       'st.3': 'Factories, roads<br />and cities',
@@ -961,5 +964,120 @@
     window.__avestoMotionRefresh = refresh;
     refresh();
     layout();
+  })();
+
+  /* ------------------------------------------------------------------------
+     11. ЧАСЫ-ДУГА НА ПЕРВОМ ЭКРАНЕ: минуты и секунды на двух дугах + дни
+     ------------------------------------------------------------------------ */
+  (function arcClock() {
+    const stage = document.getElementById('hx-stage');
+    if (!stage) return;
+    const hx = (k) => (I18N[currentLang] && I18N[currentLang][k]) || I18N.ru[k];
+    const pad = (n) => String(n).padStart(2, '0');
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const easeOut = (t) => 1 - Math.pow(1 - t, 4);
+    const mod60 = (x) => pad(((x % 60) + 60) % 60);
+    // стоит на целом и за последние w доли единицы «докатывается» к следующему (отсчёт идёт вниз)
+    const roll = (x, w) => { const n = Math.floor(x), f = x - n, k = Math.min(1, f / w); return n - (1 - k * k * (3 - 2 * k)); };
+    const dayWord = (n) => {
+      if (currentLang === 'en') return n === 1 ? 'day' : 'days';
+      if (currentLang === 'tj') return 'рӯз';
+      const a = n % 10, b = n % 100;
+      return a === 1 && b !== 11 ? 'день' : a >= 2 && a <= 4 && (b < 10 || b >= 20) ? 'дня' : 'дней';
+    };
+    const isMob = () => window.innerWidth <= 760;
+
+    function ring(o) {
+      const el = document.createElement('div'); el.className = 'hx-ring'; stage.appendChild(el);
+      const nums = [], dots = [];
+      for (let k = 0; k < o.count; k++) {
+        const n = document.createElement('span'); n.className = 'hx-num'; stage.appendChild(n); nums.push(n);
+        const d = document.createElement('i'); d.className = 'hx-dot'; stage.appendChild(d); dots.push(d);
+      }
+      const g = { cx: 0, cy: 0, R: 0, fs: 16, big: 32 };
+      return {
+        layout(cx, cy, R, fs, big) { Object.assign(g, { cx, cy, R, fs, big }); el.style.width = el.style.height = `${2 * R}px`; el.style.transform = `translate(${cx - R}px,${cy - R}px)`; },
+        update(cur) {
+          const base = Math.round(cur), half = (o.count - 1) / 2;
+          nums.forEach((n, k) => {
+            const v = base + k - half;
+            const th = (v - cur) * o.step;
+            const a = Math.abs(th);
+            const mid = a < o.step * 0.5;
+            const txt = mod60(v);
+            if (n.textContent !== txt) n.textContent = txt;
+            n.classList.toggle('is-mid', mid);
+            n.style.fontSize = `${mid ? g.big : g.fs}px`;
+            n.style.opacity = mid ? '1' : (clamp(1 - a / o.fade, 0, 1) * 0.9).toFixed(3);
+            const rt = g.R + (mid ? g.big * 0.95 : g.fs * 1.35);
+            n.style.transform = `translate(${g.cx}px,${g.cy}px) rotate(${th}deg) translateX(${-rt}px) translate(-50%,-50%)`;
+            dots[k].style.opacity = clamp(1 - a / o.fade, 0, 1).toFixed(3);
+            dots[k].style.transform = `translate(${g.cx}px,${g.cy}px) rotate(${th}deg) translateX(${-g.R}px)`;
+          });
+        }
+      };
+    }
+
+    const mins = ring({ count: 11, step: 15, fade: 66 });
+    const secs = ring({ count: 13, step: 13, fade: 62 });
+    const pin = document.createElement('i'); pin.className = 'hx-pin'; stage.appendChild(pin);
+    const unit = () => { const e = document.createElement('span'); e.className = 'hx-unit'; stage.appendChild(e); return e; };
+    const uM = unit(), uS = unit();
+    const days = document.createElement('div'); days.className = 'hx-days';
+    days.innerHTML = '<span class="hx-days__n"></span><span class="hx-days__l"></span>';
+    stage.appendChild(days);
+    const dN = days.querySelector('.hx-days__n'), dL = days.querySelector('.hx-days__l');
+
+    let geo = null;
+    function layout() {
+      const W = stage.clientWidth, H = stage.clientHeight, m = isMob();
+      const big = m ? W * 0.15 : Math.min(H * 0.17, W * 0.1);
+      const fs = big * 0.5;
+      const R0 = m ? W * 1.25 : H * 1.25, gap = big * 2.0, cy = m ? H * 0.5 : H / 2;
+      const LxOut = m ? W * 0.56 : W * 0.7, cx = LxOut + R0;
+      mins.layout(cx, cy, R0, fs, big);
+      secs.layout(cx, cy, R0 - gap, fs, big);
+      const LxIn = LxOut + gap;
+      pin.style.transform = `translate(${LxIn}px,${cy}px)`;
+      uM.style.transform = `translate(${LxOut - big * 0.95}px,${cy + big * 0.62}px) translateX(-50%)`;
+      uS.style.transform = `translate(${LxIn - big * 0.95}px,${cy + big * 0.62}px) translateX(-50%)`;
+      const dRight = LxOut - big * 0.95 - big * 0.75;
+      days.style.fontSize = `${big}px`;
+      days.style.transform = `translate(${dRight}px,${cy - big * 0.5}px) translateX(-100%)`;
+      geo = { W, H };
+    }
+
+    // дата: «27» по ширине выровнена со словом «декабря»
+    const dEl = document.getElementById('hx-d'), mEl = document.getElementById('hx-m');
+    function fitDate() {
+      if (!dEl || !mEl) return;
+      dEl.style.fontSize = '';
+      const base = parseFloat(getComputedStyle(dEl).fontSize);
+      const wd = dEl.getBoundingClientRect().width, wm = mEl.getBoundingClientRect().width;
+      if (wd > 0 && wm > 0) dEl.style.fontSize = `${Math.min(base * (wm / wd), window.innerHeight * 0.52)}px`;
+    }
+
+    let start = null, lastDay = -1;
+    function frame(now) {
+      if (start === null) start = now;
+      const l = Math.max(0, targetTs - Date.now());
+      const intro = easeOut(clamp((now - start) / 2200, 0, 1));
+      const spin = (1 - intro) * 30;
+      secs.update(roll(l / 1000, 0.38) + spin);       // секундная дуга поворачивается каждую секунду
+      mins.update(roll(l / 60000, 0.006) + spin * 0.5); // минутная — раз в минуту
+      const dd = Math.floor(l / 86400000);
+      if (dd !== lastDay) { lastDay = dd; dN.textContent = pad(dd); }
+      dL.textContent = `${dayWord(dd)} ${hx('hx.left')}`;
+      uM.textContent = hx('hx.min'); uS.textContent = hx('hx.sec');
+      requestAnimationFrame(frame);
+    }
+
+    const relayout = () => { fitDate(); layout(); };
+    window.addEventListener('resize', relayout);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+    const prevRefresh = window.__avestoMotionRefresh;
+    window.__avestoMotionRefresh = () => { if (prevRefresh) prevRefresh(); fitDate(); };
+    relayout();
+    requestAnimationFrame(frame);
   })();
 })();

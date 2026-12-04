@@ -8,9 +8,9 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=18" />
+  <link rel="stylesheet" href="styles.css?v=19" />
 </head>
 <body>
 
@@ -83,6 +83,23 @@
 
       <div class="hero__shade" id="hero-shade" aria-hidden="true"></div>
 
+      <div class="hx">
+        <div class="hx-copy">
+          <div class="hx-logo">
+            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="12" y="12" width="40" height="40" rx="9" fill="url(#avGrad)" />
+              <rect x="12" y="12" width="40" height="40" rx="9" transform="rotate(45 32 32)" fill="url(#avGrad)" opacity="0.88" />
+              <path d="M32 19.5L41 42.5H36L34.2 37.3H29.8L28 42.5H23L32 19.5ZM32 26.2L30.5 33H33.5L32 26.2Z" fill="#FFFFFF" />
+            </svg>
+            <div class="hx-logo__words"><strong>AVESTO GROUP</strong><span data-i18n="hero.holding">ҶДММ «Авесто Гуруҳ»</span></div>
+          </div>
+          <h1 class="hx-date"><span class="hx-d" id="hx-d">27</span><span class="hx-m" id="hx-m" data-i18n="hx.month">декабря</span></h1>
+          <p class="hx-meta"><b>2026</b> · 18:00 · <span data-i18n="hero.placeOnly">Grand Hall, Душанбе</span></p>
+        </div>
+        <div class="hx-stage" id="hx-stage" aria-label="Обратный отсчёт до вечера"></div>
+      </div>
+
+      <div class="hero-legacy" hidden>
       <div class="container hero__inner" id="hero-inner">
         <div class="morph-stage hero-in" id="morph-stage" style="--d:0.05s" title="Нажмите, чтобы переключить">
           <div class="morph-slide morph-slide--logo is-active">
@@ -148,6 +165,7 @@
         </div>
       </div>
 
+      </div>
       <div class="hero__peak" aria-hidden="true"><svg viewBox="0 0 520 150" preserveAspectRatio="none"><path d="M260 0 C 266 70, 300 118, 520 150 L 0 150 C 220 118, 254 70, 260 0 Z" fill="currentColor"/></svg></div>
       <div class="scroll-cue hero-in" style="--d:1s" aria-hidden="true"><span></span></div>
     </section>
@@ -535,6 +553,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=18"></script>
+  <script src="script.js?v=19"></script>
 </body>
 </html>
