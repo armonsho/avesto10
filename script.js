@@ -125,7 +125,7 @@
      ------------------------------------------------------------------------ */
   const I18N = {
     ru: {
-      'hx.month': 'декабря', 'hx.min': 'мин', 'hx.sec': 'сек', 'hx.left': 'до вечера',
+      'hx.years': 'лет', 'hx.month': 'декабря', 'hx.min': 'мин', 'hx.sec': 'сек', 'hx.left': 'до вечера',
       'st.1': '<em>10</em> лет<br />созидания',
       'st.2': '<em>22</em> компании.<br /><em>4</em> региона.<br />Одна страна.',
       'st.3': 'Заводы, дороги<br />и города',
@@ -157,7 +157,7 @@
       'm.title': 'Схема рассадки', 'm.you': 'Ваш стол', 'm.other': 'Другие столы'
     },
     tj: {
-      'hx.month': 'декабр', 'hx.min': 'дақ', 'hx.sec': 'сон', 'hx.left': 'то шом',
+      'hx.years': 'сол', 'hx.month': 'декабр', 'hx.min': 'дақ', 'hx.sec': 'сон', 'hx.left': 'то шом',
       'st.1': '<em>10</em> соли<br />созандагӣ',
       'st.2': '<em>22</em> ширкат.<br /><em>4</em> минтақа.<br />Як кишвар.',
       'st.3': 'Корхонаҳо, роҳҳо<br />ва шаҳрҳо',
@@ -189,7 +189,7 @@
       'm.title': 'Нақшаи мизҳо', 'm.you': 'Мизи шумо', 'm.other': 'Дигар мизҳо'
     },
     en: {
-      'hx.month': 'December', 'hx.min': 'min', 'hx.sec': 'sec', 'hx.left': 'to the evening',
+      'hx.years': 'years', 'hx.month': 'December', 'hx.min': 'min', 'hx.sec': 'sec', 'hx.left': 'to the evening',
       'st.1': '<em>10</em> years<br />of building',
       'st.2': '<em>22</em> companies.<br /><em>4</em> regions.<br />One country.',
       'st.3': 'Factories, roads<br />and cities',
@@ -1044,17 +1044,27 @@
       const dRight = LxOut - big * 0.95 - big * 0.75;
       days.style.fontSize = `${big}px`;
       days.style.transform = `translate(${dRight}px,${cy - big * 0.5}px) translateX(-100%)`;
-      geo = { W, H };
+      geo = { W, H }; bigPx = big; lineY = cy;
     }
 
-    // дата: «27» по ширине выровнена со словом «декабря»
+    // дата: «27» того же размера, что цифры часов, и на одной с ними линии; «декабря» — по ширине «27»
     const dEl = document.getElementById('hx-d'), mEl = document.getElementById('hx-m');
+    const copyEl = document.querySelector('.hx-copy');
+    let bigPx = 0, lineY = 0;
     function fitDate() {
-      if (!dEl || !mEl) return;
-      dEl.style.fontSize = '';
-      const base = parseFloat(getComputedStyle(dEl).fontSize);
+      if (!dEl || !mEl || !bigPx) return;
+      dEl.style.fontSize = `${bigPx * 1.02}px`;
+      mEl.style.fontSize = '';
+      const base = parseFloat(getComputedStyle(mEl).fontSize);
       const wd = dEl.getBoundingClientRect().width, wm = mEl.getBoundingClientRect().width;
-      if (wd > 0 && wm > 0) dEl.style.fontSize = `${Math.min(base * (wm / wd), window.innerHeight * 0.52)}px`;
+      if (wd > 0 && wm > 0) mEl.style.fontSize = `${base * (wd / wm)}px`;
+      if (copyEl && !isMob()) {
+        copyEl.style.transform = 'none';
+        copyEl.style.top = '0px';
+        const cr = copyEl.getBoundingClientRect(), dr = dEl.getBoundingClientRect();
+        const dMid = dr.top - cr.top + dr.height * 0.53;
+        copyEl.style.top = `${lineY - dMid}px`;
+      } else if (copyEl) { copyEl.style.top = ''; copyEl.style.transform = ''; }
     }
 
     let start = null, lastDay = -1, lastS = NaN, lastM = NaN, hxVisible = true;
@@ -1066,8 +1076,8 @@
       const spin = (1 - intro) * 30;
       if (!hxVisible) { requestAnimationFrame(frame); return; }
       const sc = roll(l / 1000, 0.38) + spin, mc = roll(l / 60000, 0.006) + spin * 0.5;
-      if (Math.abs(sc - lastS) > 1e-4) { secs.update(sc); lastS = sc; }   // секундная дуга — каждую секунду
-      if (Math.abs(mc - lastM) > 1e-5) { mins.update(mc); lastM = mc; }   // минутная — раз в минуту
+      if (!(Math.abs(sc - lastS) <= 1e-4)) { secs.update(sc); lastS = sc; }   // секундная дуга — каждую секунду
+      if (!(Math.abs(mc - lastM) <= 1e-5)) { mins.update(mc); lastM = mc; }   // минутная — раз в минуту
       const dd = Math.floor(l / 86400000);
       if (dd !== lastDay) { lastDay = dd; dN.textContent = pad(dd); }
       dL.textContent = `${dayWord(dd)} ${hx('hx.left')}`;
@@ -1075,7 +1085,7 @@
       requestAnimationFrame(frame);
     }
 
-    const relayout = () => { fitDate(); layout(); lastS = NaN; lastM = NaN; };
+    const relayout = () => { layout(); fitDate(); lastS = NaN; lastM = NaN; };
     window.addEventListener('resize', relayout);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
     const prevRefresh = window.__avestoMotionRefresh;
