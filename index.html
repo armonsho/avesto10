@@ -679,7 +679,8 @@ if (canvas && stage) {
     const clock = new THREE.Clock();
     function animate() {
       requestAnimationFrame(animate);
-      if (!visible) return;
+      if (!visible || window.scrollY > window.innerHeight * 0.95) return;        // закрыт «занавесом» — не рисуем
+      if (mobile) { const y = window.scrollY; if (y !== animate._y) { animate._y = y; animate._f = !animate._f; if (animate._f) return; } } // при скролле на телефоне — через кадр
       const t = reduce ? 0 : clock.getElapsedTime();
       const tm = window.__hxTime || { h: 0, s: 0, pulse: 0 };
       curX += (ptrX - curX) * 0.04; curY += (ptrY - curY) * 0.04;
