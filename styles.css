@@ -2592,3 +2592,25 @@ body.ui-dark .rail-dot.is-active { background: var(--lime); }
 
 /* переключатель языков — только в самом верху страницы, при скролле уходит */
 .corner-lang { position: absolute; }
+
+/* огромный вращающийся гирих на первом экране */
+.hero__girih {
+  display: block;
+  top: 46%;
+  width: max(165vmax, 1500px);
+  height: max(165vmax, 1500px);
+  opacity: 1;
+  z-index: 1;
+}
+.is-touch .hero__girih { display: block; width: 240vmax; height: 240vmax; }
+.hero__girih g, .hero__girih svg * { stroke: rgba(244, 245, 230, 0.34) !important; vector-effect: non-scaling-stroke; stroke-width: 1.6px; }
+.hero__girih .girih-inner * { stroke: rgba(214, 242, 122, 0.4) !important; }
+.girih-outer { animation: girihSpin 90s linear infinite; will-change: transform; }
+.girih-inner { animation: girihSpinBack 60s linear infinite; will-change: transform; }
+.is-touch .girih-outer, .is-touch .girih-inner { animation-iteration-count: infinite !important; }
+@keyframes girihSpin { to { transform: rotate(360deg); } }
+@keyframes girihSpinBack { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+.hero__girih { width: max(125vmax, 1250px); height: max(125vmax, 1250px); }
+.is-touch .hero__girih { width: 175vmax; height: 175vmax; }
+.hero__girih g, .hero__girih svg * { stroke: rgba(244, 245, 230, 0.5) !important; stroke-width: 2px; }
+.hero__girih .girih-inner * { stroke: rgba(214, 242, 122, 0.6) !important; }
