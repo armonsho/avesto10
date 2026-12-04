@@ -604,11 +604,11 @@
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
     c.setAttribute('cx', t.x); c.setAttribute('cy', t.y); c.setAttribute('r', isYou ? '23' : '20');
-    c.setAttribute('fill', isYou ? '#C3E27C' : t.vip ? '#1C8C45' : '#DCE5C9');
+    c.setAttribute('fill', isYou ? '#7FDFAC' : t.vip ? '#1C8C58' : '#CAE4D6');
     g.appendChild(c);
     const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
     txt.setAttribute('x', t.x); txt.setAttribute('y', t.y + 4); txt.setAttribute('text-anchor', 'middle');
-    txt.setAttribute('fill', isYou ? '#04231A' : t.vip ? '#FFFFFF' : '#082418');
+    txt.setAttribute('fill', isYou ? '#052218' : t.vip ? '#FFFFFF' : '#08241B');
     txt.setAttribute('font-family', "'Manrope', sans-serif"); txt.setAttribute('font-size', '12'); txt.setAttribute('font-weight', '800');
     txt.textContent = t.id;
     g.appendChild(txt);
@@ -651,7 +651,7 @@
         } else {
           on = Math.abs(h ^ (r * 31 + c * 17)) % 5 < 2;
         }
-        if (on) rects += `<rect x="${p + c * s}" y="${p + r * s}" width="${s - 0.6}" height="${s - 0.6}" rx="1.4" fill="#0C1A14"/>`;
+        if (on) rects += `<rect x="${p + c * s}" y="${p + r * s}" width="${s - 0.6}" height="${s - 0.6}" rx="1.4" fill="#0C1A15"/>`;
       }
     }
     return `<svg width="${tot}" height="${tot}" viewBox="0 0 ${tot} ${tot}" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;

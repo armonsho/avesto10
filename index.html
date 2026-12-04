@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700;800&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=23" />
+  <link rel="stylesheet" href="styles.css?v=24" />
 </head>
 <body>
 
@@ -26,10 +26,10 @@
       <svg class="corner-emblem" id="corner-emblem" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
           <linearGradient id="avGrad" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#C6EE62" />
-            <stop offset="0.45" stop-color="#1C8C45" />
-            <stop offset="0.78" stop-color="#48AD69" />
-            <stop offset="1" stop-color="#0A3A28" />
+            <stop stop-color="#66EAA4" />
+            <stop offset="0.45" stop-color="#1C8C58" />
+            <stop offset="0.78" stop-color="#48AD7B" />
+            <stop offset="1" stop-color="#0A3A2A" />
           </linearGradient>
         </defs>
         <rect x="8" y="8" width="28" height="28" rx="6" fill="url(#avGrad)" />
@@ -339,19 +339,19 @@
           <svg viewBox="70 15 900 650" fill="none" xmlns="http://www.w3.org/2000/svg" class="tj-real-svg" id="tj-real-svg" role="img" aria-label="Реальная карта Таджикистана по регионам">
             <defs>
               <linearGradient id="regBase" x1="80" y1="30" x2="940" y2="640" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#DCEAC3" />
-                <stop offset="0.55" stop-color="#D0E4B6" />
-                <stop offset="1" stop-color="#E6EECB" />
+                <stop stop-color="#C4E9D5" />
+                <stop offset="0.55" stop-color="#B7E3CC" />
+                <stop offset="1" stop-color="#D5E4DC" />
               </linearGradient>
               <linearGradient id="regActive" x1="0" y1="0" x2="1" y2="1">
-                <stop stop-color="#0F6B37" />
-                <stop offset="0.55" stop-color="#1C8C45" />
-                <stop offset="1" stop-color="#8CCF4A" />
+                <stop stop-color="#0F6B40" />
+                <stop offset="0.55" stop-color="#1C8C58" />
+                <stop offset="1" stop-color="#4ACF86" />
               </linearGradient>
               <linearGradient id="arcGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop stop-color="#1C8C45" />
-                <stop offset="0.6" stop-color="#48AD69" />
-                <stop offset="1" stop-color="#0A3A28" />
+                <stop stop-color="#1C8C58" />
+                <stop offset="0.6" stop-color="#48AD7B" />
+                <stop offset="1" stop-color="#0A3A2A" />
               </linearGradient>
               <filter id="mapLift" x="-12%" y="-12%" width="124%" height="124%">
                 <feDropShadow dx="0" dy="20" stdDeviation="22" flood-color="#0D7A47" flood-opacity="0.16" />
@@ -543,7 +543,7 @@
         <button type="button" class="modal__close" data-close-modal aria-label="Закрыть">&times;</button>
       </div>
       <svg viewBox="0 0 600 350" fill="none" xmlns="http://www.w3.org/2000/svg" class="seating-svg">
-        <rect x="10" y="10" width="580" height="330" rx="22" fill="#F4F8F7" />
+        <rect x="10" y="10" width="580" height="330" rx="22" fill="#F4F8F6" />
         <path d="M170 22 H430 C430 58 390 72 300 72 C210 72 170 58 170 22 Z" fill="url(#avGrad)" />
         <text x="300" y="52" text-anchor="middle" fill="#FFFFFF" font-family="'Unbounded', sans-serif" font-size="11" font-weight="700" letter-spacing="2">STAGE</text>
         <g id="tables-layer"></g>
@@ -556,7 +556,7 @@
     </div>
   </div>
 
-  <script src="script.js?v=22"></script>
+  <script src="script.js?v=24"></script>
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
   <script type="module">
 /* ==========================================================================
@@ -564,7 +564,7 @@
    Внешнее кольцо: 60 стеклянных лопастей = 60 секунд. Активная секунда
    вспыхивает кремово-лаймовым и выдвигается, рядом бежит волна.
    Внутреннее кольцо: 24 лопасти = часы суток; горят оставшиеся часы.
-   Палитра бренда: лес #04231A · изумруд #1C8C45 · лист #48AD69 · лайм #C3E27C · крем #F6F4E8
+   Палитра бренда: лес #052218 · изумруд #1C8C58 · лист #48AD7B · лайм #7FDFAC · крем #ECF2EF
    ========================================================================== */
 import * as THREE from 'three';
 
@@ -589,15 +589,15 @@ if (canvas && stage) {
     const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200);
 
     // свет в цветах бренда
-    scene.add(new THREE.AmbientLight(0xE9F3D2, 0.7));
-    const keyLime = new THREE.DirectionalLight(0xDCEDA2, 3.2); keyLime.position.set(8, 5, 7); scene.add(keyLime);
-    const keyLeaf = new THREE.DirectionalLight(0x48AD69, 3.0); keyLeaf.position.set(-8, 2, 7); scene.add(keyLeaf);
-    const rimTop = new THREE.DirectionalLight(0xF6F4E8, 2.0); rimTop.position.set(0, 10, 5); scene.add(rimTop);
+    scene.add(new THREE.AmbientLight(0xDBEAE2, 0.7));
+    const keyLime = new THREE.DirectionalLight(0xA4EBC5, 3.2); keyLime.position.set(8, 5, 7); scene.add(keyLime);
+    const keyLeaf = new THREE.DirectionalLight(0x48AD7B, 3.0); keyLeaf.position.set(-8, 2, 7); scene.add(keyLeaf);
+    const rimTop = new THREE.DirectionalLight(0xECF2EF, 2.0); rimTop.position.set(0, 10, 5); scene.add(rimTop);
 
-    const cLime = new THREE.Color('#C6EE62');
-    const cLeaf = new THREE.Color('#48AD69');
-    const cEmer = new THREE.Color('#1C8C45');
-    const cCream = new THREE.Color('#F6F4E8');
+    const cLime = new THREE.Color('#66EAA4');
+    const cLeaf = new THREE.Color('#48AD7B');
+    const cEmer = new THREE.Color('#1C8C58');
+    const cCream = new THREE.Color('#ECF2EF');
     const ringColor = (t) => {
       const c = new THREE.Color();
       if (t < 0.35) c.copy(cLime).lerp(cLeaf, t / 0.35);
