@@ -125,7 +125,7 @@
      ------------------------------------------------------------------------ */
   const I18N = {
     ru: {
-      'hx.years': 'лет', 'hx.hour': 'час', 'hx.month': 'декабря', 'hx.min': 'мин', 'hx.sec': 'сек', 'hx.left': 'до вечера',
+      'hxt.sub': 'Юбилейный хронометр', 'hxt.city': 'Душанбе', 'hxt.l1': 'Десять лет', 'hxt.l2': 'созидания', 'hx.years': 'лет', 'hx.hour': 'час', 'hx.month': 'декабря', 'hx.min': 'мин', 'hx.sec': 'сек', 'hx.left': 'до вечера',
       'st.1': '<em>10</em> лет<br />созидания',
       'st.2': '<em>22</em> компании.<br /><em>4</em> региона.<br />Одна страна.',
       'st.3': 'Заводы, дороги<br />и города',
@@ -157,7 +157,7 @@
       'm.title': 'Схема рассадки', 'm.you': 'Ваш стол', 'm.other': 'Другие столы'
     },
     tj: {
-      'hx.years': 'сол', 'hx.hour': 'соат', 'hx.month': 'декабр', 'hx.min': 'дақ', 'hx.sec': 'сон', 'hx.left': 'то шом',
+      'hxt.sub': 'Хронометри юбилейӣ', 'hxt.city': 'Душанбе', 'hxt.l1': 'Даҳ соли', 'hxt.l2': 'бунёдкорӣ', 'hx.years': 'сол', 'hx.hour': 'соат', 'hx.month': 'декабр', 'hx.min': 'дақ', 'hx.sec': 'сон', 'hx.left': 'то шом',
       'st.1': '<em>10</em> соли<br />созандагӣ',
       'st.2': '<em>22</em> ширкат.<br /><em>4</em> минтақа.<br />Як кишвар.',
       'st.3': 'Корхонаҳо, роҳҳо<br />ва шаҳрҳо',
@@ -189,7 +189,7 @@
       'm.title': 'Нақшаи мизҳо', 'm.you': 'Мизи шумо', 'm.other': 'Дигар мизҳо'
     },
     en: {
-      'hx.years': 'years', 'hx.hour': 'hrs', 'hx.month': 'December', 'hx.min': 'min', 'hx.sec': 'sec', 'hx.left': 'to the evening',
+      'hxt.sub': 'Jubilee chronometer', 'hxt.city': 'Dushanbe', 'hxt.l1': 'Ten years', 'hxt.l2': 'of creation', 'hx.years': 'years', 'hx.hour': 'hrs', 'hx.month': 'December', 'hx.min': 'min', 'hx.sec': 'sec', 'hx.left': 'to the evening',
       'st.1': '<em>10</em> years<br />of building',
       'st.2': '<em>22</em> companies.<br /><em>4</em> regions.<br />One country.',
       'st.3': 'Factories, roads<br />and cities',
@@ -1066,51 +1066,34 @@
      ------------------------------------------------------------------------ */
   (function heroClock() {
     const stage = document.getElementById('hx-stage');
-    if (!stage) return;
-    const hx = (k) => (I18N[currentLang] && I18N[currentLang][k]) || I18N.ru[k];
+    const grid = document.querySelector('.hxt-grid');
+    if (!stage || !grid) return;
     const pad = (n) => String(n).padStart(2, '0');
     const isMob = () => window.innerWidth <= 760;
-    const dayWord = (n) => {
-      if (currentLang === 'en') return n === 1 ? 'day' : 'days';
-      if (currentLang === 'tj') return 'рӯз';
-      const a = n % 10, b = n % 100;
-      return a === 1 && b !== 11 ? 'день' : a >= 2 && a <= 4 && (b < 10 || b >= 20) ? 'дня' : 'дней';
+    const WORDS = {
+      ru: { d: ['день', 'дня', 'дней'], h: ['час', 'часа', 'часов'], m: ['минута', 'минуты', 'минут'], s: ['секунда', 'секунды', 'секунд'] },
+      tj: { d: ['рӯз', 'рӯз', 'рӯз'], h: ['соат', 'соат', 'соат'], m: ['дақиқа', 'дақиқа', 'дақиқа'], s: ['сония', 'сония', 'сония'] },
+      en: { d: ['day', 'days', 'days'], h: ['hour', 'hours', 'hours'], m: ['minute', 'minutes', 'minutes'], s: ['second', 'seconds', 'seconds'] }
     };
-    const read = stage.querySelector('.hx-read');
-    const dN = stage.querySelector('[data-hx="d"]'), dL = stage.querySelector('[data-hx="dl"]');
-    const hN = stage.querySelector('[data-hx="h"]'), mN = stage.querySelector('[data-hx="m"]'), sN = stage.querySelector('[data-hx="s"]');
-    const uH = stage.querySelector('[data-hx="uh"]'), uM = stage.querySelector('[data-hx="um"]'), uS = stage.querySelector('[data-hx="us"]');
-    const dEl = document.getElementById('hx-d'), mEl = document.getElementById('hx-m');
-    const copyEl = document.querySelector('.hx-copy');
+    const plural = (n, f) => { const a = n % 10, b = n % 100; if (b >= 11 && b <= 19) return f[2]; if (a === 1) return f[0]; if (a >= 2 && a <= 4) return f[1]; return f[2]; };
+    const q = (k) => grid.querySelector(`[data-hx="${k}"]`);
+    const N = { d: q('d'), h: q('h'), m: q('m'), s: q('s') }, Wd = { d: q('dw'), h: q('hw'), m: q('mw'), s: q('sw') };
+    const dial = grid.querySelector('.hxt-dial');
 
-    let daysPx = 0, lineY = 0;
+    // центр и радиус кольца — как в макете Figma
     function layout() {
-      const W = stage.clientWidth, H = stage.clientHeight, m = isMob();
-      const cx = m ? W * 0.5 : W * 0.7, cy = H * 0.5;
-      const R = m ? Math.min(W * 0.47, H * 0.47) : Math.min(H * 0.44, W * 0.27);        // внешний радиус кольца в пикселях
-      daysPx = R * 0.5;
-      read.style.left = `${cx}px`; read.style.top = `${cy}px`;
-      read.style.fontSize = `${daysPx}px`;
-      lineY = cy;
+      const W = stage.clientWidth, H = stage.clientHeight;
+      let cx, cy, R;
+      if (isMob()) {
+        const top = dial.getBoundingClientRect().top - stage.getBoundingClientRect().top;
+        R = Math.min(W * 0.39, H * 0.18);
+        cx = W * 0.495; cy = Math.max(R + 96, top - R * 0.62);
+      } else {
+        R = Math.min(H * 0.445, W * 0.29);
+        cx = W * 0.493; cy = H * 0.494;
+      }
       window.__hxGeo = { W, H, cx, cy, R };
       window.dispatchEvent(new Event('hxgeo'));
-    }
-
-    // «27» — того же размера, что дни в центре часов, и на одной с ними линии; «декабря» — по ширине «27»
-    function fitDate() {
-      if (!dEl || !mEl || !daysPx) return;
-      dEl.style.fontSize = `${isMob() ? Math.min(daysPx * 0.95, window.innerWidth * 0.24) : daysPx * 1.02}px`;
-      mEl.style.fontSize = '';
-      const base = parseFloat(getComputedStyle(mEl).fontSize);
-      const wd = dEl.getBoundingClientRect().width, wm = mEl.getBoundingClientRect().width;
-      if (wd > 0 && wm > 0) mEl.style.fontSize = `${base * (wd / wm)}px`;
-      if (copyEl && !isMob()) {
-        copyEl.style.transform = 'none'; copyEl.style.top = '0px';
-        const cr = copyEl.getBoundingClientRect(), dr = dEl.getBoundingClientRect();
-        const dayEl = dN.getBoundingClientRect(), rr = stage.getBoundingClientRect();
-        const target = dayEl.top - rr.top + dayEl.height * 0.53;      // центр цифр дней
-        copyEl.style.top = `${target - (dr.top - cr.top + dr.height * 0.53)}px`;
-      } else if (copyEl) { copyEl.style.top = ''; copyEl.style.transform = ''; }
     }
 
     let lastSec = -1;
@@ -1120,22 +1103,21 @@
       const s = Math.floor(l / 1000) % 60;
       if (s !== lastSec) {
         lastSec = s;
-        const d = Math.floor(l / 86400000), h = Math.floor(l / 3600000) % 24, mm = Math.floor(l / 60000) % 60;
-        dN.textContent = pad(d); dL.textContent = `${dayWord(d)} ${hx('hx.left')}`;
-        hN.textContent = pad(h); mN.textContent = pad(mm); sN.textContent = pad(s);
-        uH.textContent = hx('hx.hour'); uM.textContent = hx('hx.min'); uS.textContent = hx('hx.sec');
-        sN.classList.remove('is-tick'); void sN.offsetWidth; sN.classList.add('is-tick');
-        Object.assign(window.__hxTime, { h, m: mm, s, pulse: performance.now() });
+        const v = { d: Math.floor(l / 86400000), h: Math.floor(l / 3600000) % 24, m: Math.floor(l / 60000) % 60, s };
+        const w = WORDS[currentLang] || WORDS.ru;
+        for (const k of ['d', 'h', 'm', 's']) { N[k].textContent = pad(v[k]); Wd[k].textContent = plural(v[k], w[k]); }
+        N.s.classList.remove('is-tick'); void N.s.offsetWidth; N.s.classList.add('is-tick');
+        Object.assign(window.__hxTime, { h: v.h, m: v.m, s, pulse: performance.now() });
       }
       requestAnimationFrame(frame);
     }
-
-    const relayout = () => { layout(); fitDate(); };
-    window.addEventListener('resize', relayout);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+    window.addEventListener('resize', layout);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
     const prevRefresh = window.__avestoMotionRefresh;
-    window.__avestoMotionRefresh = () => { if (prevRefresh) prevRefresh(); lastSec = -1; fitDate(); };
+    window.__avestoMotionRefresh = () => { if (prevRefresh) prevRefresh(); lastSec = -1; };
+    const atHero = () => document.body.classList.toggle('at-hero', window.scrollY < window.innerHeight * 0.6);
+    window.addEventListener('scroll', atHero, { passive: true }); atHero();
     frame();
-    relayout();
+    layout();
   })();
 })();

@@ -2854,3 +2854,104 @@ body.ui-dark .rail-dot.is-active { background: var(--lime); }
       linear-gradient(180deg, #040D0A 0%, #062019 22%, #0B3328 50%, #0D5A3B 78%, #12804F 100%);
   }
 }
+
+/* ==========================================================================
+   v17 · ОБЛОЖКА «3D-ХРОНОМЕТР» (avesto-3d-clock-typo) — по макету Figma
+   D / 3D Хронометр · 1440×900 и M / 3D Хронометр · 390×844. Шрифт Inter, без теней.
+   ========================================================================== */
+.hxt { position: relative; height: 100svh; min-height: 620px; padding: 0; display: block; overflow: hidden; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; color: #FFFFFF; }
+.hero .hero__aurora, .hero .hero__girih { display: none; }
+.hero { background: #04100B; }
+.hxt-bg {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 48%, rgba(12, 158, 90, 0.24) 0%, rgba(7, 46, 30, 0.34) 48%, transparent 82%),
+    radial-gradient(ellipse 62% 52% at 84% 92%, rgba(83, 215, 167, 0.32) 0%, transparent 66%),
+    radial-gradient(ellipse 56% 48% at 16% 88%, rgba(0, 179, 134, 0.28) 0%, transparent 66%),
+    linear-gradient(180deg, #030C08 0%, #072418 46%, #0D4B31 82%, #136B46 100%);
+}
+.hxt .hx-stage { position: absolute; inset: 0; z-index: 1; height: auto; margin: 0; pointer-events: none; }
+.hxt .hx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hxt-grid { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.hxt-grid * { text-shadow: none; }
+
+/* верхняя строка */
+.hxt-top { position: absolute; left: 56px; right: 56px; top: 40px; display: flex; justify-content: space-between; align-items: flex-start; }
+.hxt-brand { display: flex; flex-direction: column; gap: 5px; white-space: nowrap; }
+.hxt-brand strong { font-size: 38px; font-weight: 900; line-height: 0.9; letter-spacing: -0.045em; color: #FFFFFF; }
+.hxt-brand span { font-size: 10.8px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(132, 255, 202, 0.78); }
+.hxt-date { display: flex; align-items: center; gap: 22.75px; }
+.hxt-date__meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; font-size: 17.6px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255, 255, 255, 0.85); white-space: nowrap; }
+.hxt-date__time { color: #84FFCA; font-weight: 800; letter-spacing: 0.12em; }
+.hxt-date__rule { width: 2.6px; height: 89px; background: rgba(210, 255, 240, 0.35); font-style: normal; }
+.hxt-date__num { margin: 0; font-size: 111.7px; font-weight: 900; line-height: 0.84; letter-spacing: -0.055em; white-space: nowrap;
+  background: linear-gradient(140deg, #D2FFF0 0%, #53D7A7 40%, #00C996 77%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 0.04em; }
+
+/* отсчёт — 4 колонки по сетке макета */
+.hxt-dial { position: absolute; left: 56px; right: 56px; top: calc(50% + 22px); transform: translateY(-50%); height: 182px; }
+.hxt-cell { position: absolute; top: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; white-space: nowrap; }
+.hxt-cell:nth-child(1) { left: 0; }
+.hxt-cell:nth-child(2) { left: 27.8%; }
+.hxt-cell:nth-child(3) { left: 56.7%; }
+.hxt-cell:nth-child(4) { right: 0; }
+.hxt-num { display: block; font-size: 168px; font-weight: 900; line-height: 0.84; letter-spacing: -0.065em; color: #FFFFFF; font-variant-numeric: tabular-nums; padding-right: 0.06em; transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+.hxt-cell--s .hxt-num { background: linear-gradient(124deg, #D2FFF0 0%, #53D7A7 40%, #00C996 77%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hxt-num.is-tick { animation: hxtTick 0.42s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes hxtTick { 0% { transform: translateY(-7px) scale(1.04); } 100% { transform: none; } }
+.hxt-word { font-size: 24px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: rgba(255, 255, 255, 0.88); }
+.hxt-cell--s .hxt-word { color: #84FFCA; }
+
+/* низ */
+.hxt-bottom { position: absolute; left: 56px; right: 56px; bottom: 40px; }
+.hxt-statement { margin: 0; display: flex; flex-direction: column; gap: 2px; font-size: 85.5px; font-weight: 900; line-height: 0.9; letter-spacing: -0.045em; text-transform: uppercase; color: #FFFFFF; white-space: nowrap; }
+.hxt-statement em { font-style: normal; letter-spacing: 0; background: linear-gradient(99deg, #D2FFF0 0%, #53D7A7 40%, #00C996 77%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* масштаб макета 1440×900 под любой десктоп */
+@media (min-width: 761px) {
+  .hxt { --k: min(calc(100vw / 1440px), calc(100svh / 900px)); }
+}
+@media (min-width: 761px) and (max-width: 1300px), (min-width: 761px) and (max-height: 820px) {
+  .hxt-top { left: 4vw; right: 4vw; top: 4.4svh; }
+  .hxt-dial, .hxt-bottom { left: 4vw; right: 4vw; }
+  .hxt-brand strong { font-size: clamp(26px, 2.65vw, 38px); }
+  .hxt-date__meta { font-size: clamp(12px, 1.22vw, 17.6px); }
+  .hxt-date__num { font-size: clamp(64px, 7.75vw, 111.7px); }
+  .hxt-date__rule { height: clamp(56px, 6.2vw, 89px); }
+  .hxt-num { font-size: clamp(88px, min(11.7vw, 18.7svh), 168px); }
+  .hxt-word { font-size: clamp(14px, 1.67vw, 24px); }
+  .hxt-dial { height: auto; }
+  .hxt-statement { font-size: clamp(44px, min(5.94vw, 9.5svh), 85.5px); }
+}
+
+/* языки — внизу справа первого экрана (только наверху страницы) */
+.corner-lang { position: absolute; top: calc(100svh - 40px - 34px); right: 56px; }
+body.at-hero .corner-brand { opacity: 0; pointer-events: none; }
+.corner-brand { transition: opacity 0.4s ease; }
+
+/* ---------- Телефон — по макету 390×844 ---------- */
+@media (max-width: 760px) {
+  .hxt { height: 100svh; min-height: 640px; }
+  .hxt-top { left: 22px; right: 22px; top: max(26px, env(safe-area-inset-top)); }
+  .hxt-brand strong { font-size: 24px; letter-spacing: -0.04em; }
+  .hxt-brand span { font-size: 8.5px; letter-spacing: 0.14em; }
+  .hxt-date { flex-direction: column; align-items: flex-end; gap: 5px; }
+  .hxt-date__rule { display: none; }
+  .hxt-date__num { order: -1; font-size: 50px; line-height: 0.8; }
+  .hxt-date__meta { font-size: 9px; gap: 5px; letter-spacing: 0.14em; }
+  .hxt-date__meta { display: grid; grid-template-columns: auto auto; column-gap: 0.5em; row-gap: 5px; justify-items: end; }
+  .hxt-date__time { color: rgba(132, 255, 202, 0.88); letter-spacing: 0.1em; }
+  .hxt-date__time::after { content: ' ·'; }
+  .hxt-date__hall { color: rgba(132, 255, 202, 0.88); font-weight: 800; letter-spacing: 0.1em; }
+  .hxt-date__city { grid-column: 1 / -1; color: rgba(255, 255, 255, 0.65); }
+  .hxt-dial { left: 50%; right: auto; width: min(302px, 80vw); top: auto; bottom: calc(max(52px, env(safe-area-inset-bottom) + 30px) + 166px); transform: translateX(-50%); height: auto;
+    display: grid; grid-template-columns: 1fr 1fr; row-gap: 22px; }
+  .hxt-cell { position: static; gap: 6px; }
+  .hxt-cell:nth-child(2n) { align-items: flex-end; justify-self: end; }
+  .hxt-num { font-size: clamp(70px, 22.5vw, 88px); line-height: 0.82; letter-spacing: -0.06em; }
+  .hxt-word { font-size: 13px; letter-spacing: 0.08em; }
+  .hxt-bottom { left: 22px; right: 22px; bottom: max(52px, env(safe-area-inset-bottom) + 30px); }
+  .hxt-statement { font-size: clamp(36px, 11.3vw, 44px); line-height: 0.88; }
+  .corner-lang { top: calc(100svh - max(52px, env(safe-area-inset-bottom) + 30px) - 128px); right: 22px; }
+  .corner-lang .lang-btn { padding: 5px 8px; font-size: 10px; }
+}
+body.at-hero .chapter-rail { opacity: 0; pointer-events: none; } .chapter-rail { transition: opacity 0.4s ease; }
